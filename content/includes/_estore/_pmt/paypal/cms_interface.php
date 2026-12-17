@@ -1,4 +1,4 @@
-<?php 
+<?php
 ## PROCESS TRANSACTIONS VIA PAYPAL API - THIS CODE USED BY THE gatewayPmtProcess() FUNCTION ##
 
 ## integration instructions -> https://developer.paypal.com/webapps/developer/docs/classic/api/NVPAPIOverview/  and  https://developer.paypal.com/webapps/developer/docs/classic/api/ ##

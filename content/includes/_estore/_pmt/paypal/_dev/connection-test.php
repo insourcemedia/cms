@@ -1,4 +1,4 @@
-<?php
+<?php 
 
 print 'begin PayPal connect test<br /><br />';
 

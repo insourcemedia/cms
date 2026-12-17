@@ -1,4 +1,4 @@
-<?php
+<?php 
 
 print 'begin connect test<br /><br />';
 

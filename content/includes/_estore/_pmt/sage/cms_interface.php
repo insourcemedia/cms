@@ -1,4 +1,4 @@
-<?php 
+<?php
 #SAGE BankCard Integration - NOT USING THE NEWER RESTful OR SOAP services offered by SAGE, which require a verified developer account and site integration verification
 
 ##################################################################################################

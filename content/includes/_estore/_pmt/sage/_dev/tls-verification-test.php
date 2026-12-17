@@ -1,4 +1,4 @@
-<?php
+<?php 
    # script to make sure the submission URL TLS cert is validating correctly 11-12-20
 
    $sagePostURL='https://www.sagepayments.net/cgi-bin/eftbankcard.dll?transaction';

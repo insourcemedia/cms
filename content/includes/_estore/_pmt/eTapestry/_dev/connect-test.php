@@ -1,4 +1,4 @@
-<?php ## TESTING BASIC LOGIN ##
+<?php ## TESTING BASIC LOGIN ## 
 
 require_once($_SERVER['DOCUMENT_ROOT']."/_libs/_libs_inc.php");
 
