@@ -1,7 +1,7 @@
 <?php
-#################################################################
-#### Copyright 2024 InsourceMedia, Inc., all rights reserved ####
-#################################################################
+#########################################
+#### Created by Insource Media, Inc. ####
+#########################################
 
 //startup the session if needed
 if(!session_id()){@session_start();} 
