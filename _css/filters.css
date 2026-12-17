@@ -1,0 +1,109 @@
+
+.filterPlain, .filterItalic, .filterBold, .filterBoldRed {
+font-family: Verdana, Arial, Geneva, Helvetica, sans-serif;
+font-size: 10px;
+color: rgb(25,25,25);
+text-decoration: none;
+font-weight: normal;
+font-style: normal;
+}
+
+.filterBoldRed {
+color: rgb(220,0,0);
+font-weight: bold;
+}
+
+.filterItalic {
+font-style: italic;
+}
+
+.filterBold {
+font-weight: bold;
+}
+
+a.filterTitle, a.filterTitle:link, a.filterTitle:visited, a.filterTitle:hover,
+a.filterTitle2, a.filterTitle2:link, a.filterTitle2:visited, a.filterTitle2:hover {
+font-family: Verdana, Arial, Geneva, Helvetica, sans-serif;
+font-size: 11px;
+color: rgb(0,0,70);
+text-decoration: none;
+font-weight: bold;
+/*background:inherit;*/
+}
+
+.filterTitleBkgd{
+background:#cccccc url(/_images/shared/_bkgds/bar_search.gif) repeat-x;
+}
+
+a.filterTitle2, a.filterTitle2:link, a.filterTitle2:visited, a.filterTitle2:hover {
+background:none;
+text-decoration:none;
+}
+
+a.filterTitle:hover,a.filterTitle2:hover {
+color: rgb(220,0,0);
+}
+
+a.filterHot, a.filterHot:link, a.filterHot:visited ,a.filterHot:hover {
+font-family: Verdana, Arial, Geneva, Helvetica, sans-serif;
+font-size: 11px;
+color: rgb(120,0,0);
+text-decoration: underline;
+font-weight: bold;
+}
+
+a.filterHot:hover {
+color: rgb(220,0,0);
+}
+
+.filterBtn {
+border:1px solid rgb(60,60,60);
+background-color:#FFFFFF;
+padding:2px 2px 2px 5px;
+font-family: Verdana, Arial, Geneva, Helvetica, sans-serif;
+font-size: 10px;
+line-height: 12px;
+}
+
+a.filterBtnHot, a.filterBtnHot:link, a.filterBtnHot:visited, a.filterBtnHot:hover {
+font-family: Verdana, Arial, Geneva, Helvetica, sans-serif;
+font-size: 10px;
+color: rgb(0,0,70);
+text-decoration: none;
+font-weight: bold;
+}
+
+a.filterBtnHot:hover {
+color: rgb(220,0,0);
+text-decoration: underline;
+}
+
+.filterTitle {
+	/*background-color: #DCDCDC;*/
+	color: #000000;
+	padding: 5px 5px 5px 4px;
+	font-size: 100%;
+	margin: 0px;
+	/*cursor: pointer;
+	cursor: hand;*/
+	font-weight: 200;
+	margin-bottom: 5px;
+}
+
+.filterContainer {
+	display: none;
+	border: 1px solid #DCDCDC;
+	border-top: none;
+	padding: 5px;
+	padding-bottom: 0;
+	background-color: #FFFFFF;
+	border-bottom-width: 1px;
+	margin-top: -5px;
+	margin-bottom: 5px;
+}
+
+.filterResource {
+	background-color: #E8ECF2;
+	padding: 5px;
+	margin-bottom: 5px;
+}

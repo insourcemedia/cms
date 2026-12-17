@@ -1,0 +1,205 @@
+/* site specific shared css styles*/
+
+/*input[type=text],input[type=password],textarea{
+	background:#fff;
+}*/
+
+a.hoverBkgdHilight{
+	text-decoration:none!important;
+	background:none;
+	display:block;
+	padding:3px 5px;
+	border-radius:2px;
+	transition:all 0.1s ease 0s;
+}
+
+a.hoverBkgdHilight:hover{
+	background:#deeff4;
+}
+
+.optFileSelect{
+	position: relative;
+	overflow: hidden;
+	/*-moz-border-radius:3px;-webkit-border-radius:3px;border-radius:3px;
+	background:#b8b8b8;color:#fff;font-weight:bold;line-height:1em;padding:10px;display:block;margin:0px;width:100%;*/
+	-webkit-box-sizing: border-box; /* Safari/Chrome, other WebKit */
+	   -moz-box-sizing: border-box;    /* Firefox, other Gecko */
+			box-sizing: border-box;         /* Opera/IE 8+ */
+}
+/*.optFileSelect:hover{background:#d0d0d0;}*/
+.optFileSelect input{
+  position: absolute;
+  top: 0;
+  right: 0;
+  margin: 0;
+  opacity: 0;
+  -ms-filter: 'alpha(opacity=0)';
+  font-size: 200px;
+  direction: ltr;
+  cursor: pointer;
+}
+
+a.cssBtn.cssBtnExtraPad,.cssBtn.cssBtnExtraPad{padding:5px 10px 5px 10px;background:#FFFFFF url(/_images/shared/_bkgds/btn-tall.gif) center repeat-x;}
+
+h1 a.adminAlertBtn, a.adminAlertBtn{display:inline-block;padding:3px 7px 4px 7px;margin-top:7px;color:#d5aaaa;border:1px solid #d5aaaa;background:#f6eded;-moz-border-radius:4px;-webkit-border-radius:4px;border-radius:4px;text-decoration:none;}
+
+h1 a.adminAlertBtn:hover, a.adminAlertBtn:hover{color:#d14444;border:1px solid #d14444;background:#f7dada;}
+
+.form_setup_lists li{margin-bottom:6px;}
+.form_setup_lists li:last-child{margin-bottom:0;}
+
+.adminLogin{
+	margin:0px;
+	background-color:#fff;
+}
+
+.emColor1 {
+	color: #1b1d24;
+}
+
+.emColor2 {
+	color: #9a2f39;
+}
+
+.rowOdd{
+background-color: #f4f4f4;
+}
+
+.colorOdd{
+background-color: #f4f4f4;
+}
+
+.rowEven{
+background-color: #e1e7ef;
+}
+
+.colorEven{
+color: #e1e7ef;
+}
+
+.tableHeader,.welcomeHeader {
+background:#eeeeee url(/_images/shared/_bkgds/head_gray.gif) top left repeat-x;
+}
+
+.tableHeaderAjax {
+background:#b6cdd7 url(/_images/shared/_bkgds/head_blue_sm.gif) top left repeat-x;
+}
+
+.divTableAjaxBkgd {
+	background:#e9edf5;
+}
+
+.divTableAjaxInnerBkgd{
+	background:#e9edf5;
+}
+
+.divLineGray{border-top:1px solid rgb(170,170,170);padding-top:10px;}
+
+.barGray{background:#ededed url(/_images/shared/_bkgds/bar_gray.gif) repeat-x;}
+.barGrayColor{background:#ededed;}
+.barGrayBottom{background:#ededed;border-bottom:2px solid #dcdcdc;}
+.barGrayBottomLine{border-bottom:2px solid #dcdcdc;}
+.barGrayTopLine{background:#ededed;border-top:2px solid #dcdcdc;}
+
+.barOrange{background:#f7f0e3 url(/_images/shared/_bkgds/bar_orange.gif) repeat-x;}
+.barOrangeColor{background:#f7f0e3;}
+.barOrangeBottom{background:#f7f0e3;border-bottom:2px solid #f1debd;}
+.barOrangeBottomLine{border-bottom:2px solid #f1debd;}
+.barOrangeTopLine{background:#f7f0e3;border-top:2px solid #f1debd;}
+
+.barGreen2{background:#e6f0e6 url(/_images/shared/_bkgds/bar_green2.gif) repeat-x;}
+.barGreen2Color{background:#e6f0e6;}
+.barGreen2Bottom{background:#e6f0e6;border-bottom:2px solid #d3e0d3;}
+.barGreen2BottomLine{border-bottom:2px solid #d3e0d3;}
+.barGreen2TopLine{background:#e6f0e6;border-top:2px solid #d3e0d3;}
+
+.barBlue{background:#e8eff3 url(/_images/shared/_bkgds/bar_blue.gif) repeat-x;}
+.barBlueColor{background:#e8eff3;}
+.barBlueBottom{background:#e8eff3;border-bottom:2px solid #cbdbe4;}
+.barBlueBottomLine{border-bottom:2px solid #cbdbe4;}
+.barBlueTopLine{background:#e8eff3;border-top:2px solid #cbdbe4;}
+
+.barYellow{background:#fcf9df url(/_images/shared/_bkgds/bar_yellow.gif) repeat-x;}
+.barYellowColor{background:#fcf9df;}
+
+.barGreen{background:#def2e6 url(/_images/shared/_bkgds/bar_green.gif) repeat-x;}
+.barGreenColor{background:#def2e6;}
+
+.barRed{background:#f2dbdb url(/_images/shared/_bkgds/bar_red.gif) repeat-x;}
+.barRedColor{background:#f2dbdb;}
+
+.barDarkBlueGroup{background:#314051 url(/_images/shared/_bkgds/bar_darkBlueGroup.gif) repeat-x;}
+.barDarkBlueGroupColor{background:#314051;}
+
+.headerSubMenuTable {
+background-color:#ebebeb;
+}
+
+.headerNavLive {
+background:#ebebeb url(/_images/shared/_nav/icon_navLive.gif) no-repeat left;
+}
+
+.headerMenuTitle{
+color: #fff;
+}
+
+.headerMenuTitleAlt{
+color: #202020;
+}
+
+.headerNavLink table a{
+color: #eeeeee;
+}
+
+.headerNavLink table a:hover {
+color: #741010;
+}
+
+.headerNavLink {
+padding:0px 7px 0px 16px;
+margin-left:10px;
+}
+
+.headerNavLive {
+padding:0px 6px 0px 15px;
+margin-left:10px;
+}
+
+.headerNavLive table a,.headerNavLive table a:hover {
+color: #741010;
+}
+
+.borderAll {
+border:1px solid #969696;
+}
+
+.borderAll2 {
+border:2px solid #aaa;
+}
+
+.borderBkgd, .ui-tabs .borderBkgd{
+background-color:#969696;
+border-color:#969696;
+}
+
+.borderAllCells,.borderAllCells td {
+border-collapse:collapse;
+border:1px solid #969696;
+}
+
+.titleNote,table a.titleNote{font-weight:normal;font-size:10px;color:#9c521b;}
+
+/*tab UI customizations*/
+
+.ui-tabs {padding:0; zoom: 1; background:#969696; border-color:#969696;} /*url(/_images/shared/tab-bkgd.gif) top left repeat-x*/
+.ui-tabs .ui-tabs-nav { list-style: none; position: relative; padding: .2em .2em 0; background:#969696; border:none; -moz-border-radius:0px;-webkit-border-radius:0px;border-radius:0px; margin:2px 2px 0px 2px; }
+.ui-tabs .ui-tabs-nav li { position: relative; float: left; border-bottom-width: 0 !important; margin: 0 .4em 0 0; padding: 0;  background:#fff;border-color:#fff;}
+.ui-tabs .ui-tabs-nav li a { float: left; text-decoration: none; padding: .5em 1em; color:#777;}
+.ui-tabs .ui-tabs-nav li.ui-tabs-active { padding-bottom: 0; border-bottom-width: 0; background:#d6e0ed; border-color:#d6e0ed;}
+.ui-tabs .ui-tabs-nav li.ui-tabs-active a, .ui-tabs .ui-tabs-nav li.ui-state-disabled a, .ui-tabs .ui-tabs-nav li.ui-state-processing a { cursor: text; color:#000564;}
+.ui-tabs .ui-tabs-nav li a, .ui-tabs.ui-tabs-collapsible .ui-tabs-nav li.ui-tabs-active a { cursor: pointer;} /* first selector in group seems obsolete, but required to overcome bug in Opera applying cursor: text overall if defined elsewhere... */
+.ui-tabs .ui-tabs-panel {background-color: #d6e0ed;}
+.ui-tabs .ui-tabs-hide { display: none !important; }
+.ui-tabs .ui-tabs-panel input, .ui-tabs .ui-tabs-panel textarea{font-size:11px;}
+.ui-tabs .ui-tabs-panel table tr td{font-size:11px;}
+

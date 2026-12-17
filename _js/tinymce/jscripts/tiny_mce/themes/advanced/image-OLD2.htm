@@ -1,0 +1,120 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+	<title>{#advanced_dlg.image_title}</title>
+	<script type="text/javascript" src="../../tiny_mce_popup.js"></script>
+	<script type="text/javascript" src="../../utils/mctabs.js"></script>
+	<script type="text/javascript" src="../../utils/form_utils.js"></script>
+	<script type="text/javascript" src="js/image.js"></script>
+	<script type="text/javascript" src="/_js/jquery/jquery-1.3.2.min.js"></script>
+</head>
+<body id="image" style="display: none;">
+<form onsubmit="ImageDialog.update();return false;" action="#">
+	<div class="tabs">
+		<ul>
+			<li id="general_tab" class="current"><span><a href="javascript:mcTabs.displayTab('general_tab','general_panel');" onmousedown="return false;">{#advanced_dlg.image_title}</a></span></li>
+		</ul>
+	</div>
+
+	<div class="panel_wrapper">
+		<div id="general_panel" class="panel current">
+         <table border="0" cellpadding="4" cellspacing="0">
+             <tr>
+                <td class="nowrap" valign="top"><div style="padding-top:3px;"><label for="upload">{#advanced_dlg.image_upload}</label></div></td>
+                <td valign="top" style="padding-bottom:0px;">
+                	<iframe style="height:72px;width:270px;margin:0px;padding:0px;" scrolling="no" frameborder="0" src="/_js/tinymce/jscripts/tiny_mce/plugins/advimage/uploader.php"></iframe>
+                    <table border="0" cellspacing="0" cellpadding="0">
+                        <tr><td id="srcbrowsercontainer">&nbsp;</td></tr>
+                    </table>
+              	</td>
+              </tr>
+              <tr>
+                <td><label for="image_list">{#advanced_dlg.image_list}</label></td>
+                <td><select id="image_list" name="image_list" onchange="showImgPrevCH(this.options[this.selectedIndex].value,0);"></select></td>
+              </tr><tr>
+                <td valign="top"><label for="image_prev">{#advanced_dlg.image_prev}</label></td>
+                <td>
+                <script type="text/javascript">
+					function showImgPrevCH(srcVarString,updateList){
+						//alert('srcVarString='+srcVarString);
+						srcVars=srcVarString.split('|');
+						srcName=srcVars[0].split('/'); srcName=srcName[srcName.length-1];
+						altName=srcName.split('.');dump=altName.pop(); altName=altName.join('.');
+						$("#alt").val(altName);
+						$("#src").val(srcVars[0]);
+						$("#width").val(srcVars[1]);
+						$("#height").val(srcVars[2]);
+						if(updateList==1 && $("#image_list").length>0){
+							$("#image_list").append("<option value='" + srcVarString+ "'>" + srcName + "</option>");
+							$("#image_list").val(srcVarString);
+						}
+						srcPath=srcVars[0].split('editor').join('_source'); //make sure we are referencing the original image source
+						$("#prevImgDiv").load("/_libs/image_output.php?output=printImg&outputFolder=uploadThumb&maxW=200&maxH=100&quality=95&cropToW=0&cropToH=0&format=jpg&noEnlarge=1&src="+srcPath);
+						/*$.get("/_libs/image_output.php?output=printData&outputFolder=uploadThumb&maxW=150&maxH=100&quality=70&cropToW=0&cropToH=0&format=jpg&src="+(srcPath.split('editor').join('_source')),{},
+							function(data){
+								//"http://".$_SERVER['HTTP_HOST'].$outputPath.'|'.$newSize[0].'|'.$newSize[1].'|'.$outputPath;
+								data=data.split('|');
+								$("#prevImgDiv").html('<img src="'+data[3]+'" width="'+data[1]+'" height="'+data[2]+'" />');
+							}
+						);*/
+					}
+				</script>
+                <div id="prevImgDiv" style="height:100px;width:200px;"><div style="height:100px;width:200px;background:#ddd;"></div></div>
+         		</td>
+              </tr>
+              <tr>
+                <td class="nowrap"><label for="align">{#advanced_dlg.image_align}</label></td>
+                <td><select id="align" name="align" onchange="ImageDialog.updateStyle();">
+                    <option value="">{#not_set}</option>
+                    <option value="left" selected>{#advanced_dlg.image_align_left}</option>
+                    <option value="right">{#advanced_dlg.image_align_right}</option>
+                    <!--<option value="center">{#advanced_dlg.image_align_center}</option>-->
+                    <option value="top">{#advanced_dlg.image_align_top}</option>
+                    <option value="middle">{#advanced_dlg.image_align_middle}</option>
+                    <option value="bottom">{#advanced_dlg.image_align_bottom}</option>
+                    <option value="text-top">{#advanced_dlg.image_align_texttop}</option>
+                    <option value="text-bottom">{#advanced_dlg.image_align_textbottom}</option>
+                    <option value="baseline">{#advanced_dlg.image_align_baseline}</option>
+                  </select></td>
+              </tr>
+              <tr>
+                <td class="nowrap"><label for="vspace">{#advanced_dlg.image_vspace}</label></td>
+                <td><input id="vspace" name="vspace" type="text" value="10" size="3" maxlength="3" onchange="ImageDialog.updateStyle();" /></td>
+              </tr>
+              <tr>
+                <td class="nowrap"><label for="hspace">{#advanced_dlg.image_hspace}</label></td>
+                <td><input id="hspace" name="hspace" type="text" value="10" size="3" maxlength="3" onchange="ImageDialog.updateStyle();" /></td>
+              </tr>
+              <tr>
+                <td class="nowrap"><label for="width">{#advanced_dlg.image_dimensions}</label></td>
+                <td><input id="width" name="width" type="text" value="" size="3" maxlength="5" />
+                  x
+                  <input id="height" name="height" type="text" value="" size="3" maxlength="5" />
+                  
+                  <input id="border" name="border" type="hidden" value="" />
+                  </td>
+              </tr>
+              <!--<tr>
+                <td class="nowrap"><label for="border">{#advanced_dlg.image_border}</label></td>
+                <td><input id="border" name="border" type="text" value="" size="3" maxlength="3" onchange="ImageDialog.updateStyle();" /></td>
+              </tr>-->
+            <tr>
+                <td class="nowrap"><label for="src">{#advanced_dlg.image_src}</label></td>
+                <td><input id="src" name="src" type="text" class="mceFocus" value="" style="width:196px" onchange="ImageDialog.getImageData();" /></td>
+              </tr>
+              <tr>
+                <td class="nowrap"><label for="alt">{#advanced_dlg.image_alt}</label></td>
+                <td><input id="alt" name="alt" type="text" value="" style="width: 196px" /></td>
+              </tr>
+              </table>
+		</div>
+        <script type="text/javascript">ImageDialog.updateStyle();//force update here to pickup default values </script>
+	</div>
+
+	<div class="mceActionPanel">
+		<input type="submit" id="insert" name="insert" value="{#insert}" />
+		<input type="button" id="cancel" name="cancel" value="{#cancel}" onclick="tinyMCEPopup.close();" />
+	</div>
+</form>
+</body>
+</html>

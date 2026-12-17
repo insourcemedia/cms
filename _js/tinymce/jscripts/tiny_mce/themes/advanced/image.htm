@@ -1,0 +1,221 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+	<title>{#advanced_dlg.image_title}</title>
+	<script type="text/javascript" src="../../tiny_mce_popup.js"></script>
+	<script type="text/javascript" src="../../utils/mctabs.js"></script>
+	<script type="text/javascript" src="../../utils/form_utils.js"></script>
+	<script type="text/javascript" src="js/image.js"></script>
+    <!--<script type="text/javascript" src="/_js/jquery/jquery-1.3.2.min.js"></script>-->
+    <script type="text/javascript" src="/_js/jquery/jquery-1.7.1.min.js"></script>
+    <script type="text/javascript">
+	
+		var aspRatio=0;
+		var defImgSize=3;
+	
+		function imgSourceSelectCH(newUploadSrc){
+			//alert('imgSourceSelectCH');
+			//get the image source info - use argument if new upload, otherwise get selected image size
+			srcVarString=newUploadSrc!=null?newUploadSrc:$("#image_list").val();
+			//split up the variable values and get the image name
+			srcVars=srcVarString.split('|');
+			srcName=srcVars[0].split('/'); srcName=srcName[srcName.length-1];
+			//also update the alt tag input
+			altName=srcName.split('.'); dump=altName.pop(); altName=altName.join('.');
+			$("#alt").val(altName);
+			//update the source select list if this is a new upload		
+			if(newUploadSrc!=null && $("#image_list").length>0){
+				//alert('new upload add');
+				$("#image_list").append("<option value='" + srcVarString+ "'>" + srcName + "</option>");
+				$("#image_list").val(srcVarString);
+			}
+			//put the source image path in the URL - this will trigger processing a new image later if needed
+			$("#src").val(srcVars[0]);
+			//generate a preview image
+			imgCreatePreviewCH(srcVars[0]);
+			//SKIP these steps IF matching existing image 
+			if($("#match").length==0 || $("#match").prop('checked')!=true){
+				//always reset the size select to medium when a new source is selected
+				$("#image_size").val(defImgSize);
+				imgSizeSelectCH();
+				//setup image aspect ratio based on source image
+				newSize=srcVars[1].split('-');
+				setupAspRatio(newSize[0],newSize[1]);
+			}
+		}
+		
+		function imgSizeSelectCH(){
+			//alert('imgSizeSelectCH');
+			imgSize=parseInt($("#image_size").val());
+			if($("#match").prop('checked')==true){$("#constrain").prop('checked',true);} //if modifying size and match is checked, switch to constrain
+			//if full size or original size image was selected, remove any left or right margin values, otherwise reset to default values
+			if($("#align").val()!='center'){
+				$("#margin_left").val(imgSize==1||imgSize==2||$("#align").val()=='left'?'0':'10');
+				$("#margin_right").val(imgSize==1||imgSize==2||$("#align").val()=='right'?'0':'10');
+				ImageDialog.updateStyle();
+			}
+			//get new auto size variables if not a custom sizing
+			if(imgSize>0){
+				//srcVarString=local filepath | source-size | large-size | medium-size | small-size 
+				srcVars=$("#image_list").val(); srcVars=srcVars.split('|');
+				newSize=srcVars[imgSize].split('-');
+				$("#width").val(newSize[0]);
+				$("#height").val(newSize[1]);
+			}
+		}
+		
+		function setupAspRatio(w,h){
+			aspRatio=w/h;
+			//alert(aspRatio);
+		}
+		
+		function sizeKeyUpCH(s){ 
+			$("#image_size").val('0');
+			if($("#match").prop('checked')==true){$("#constrain").prop('checked',true);} //if modifying size and match is checked, switch to constrain
+			if(aspRatio!=0 && $("#constrain").prop('checked')==true){
+				if(s=='w'){$("#height").val(parseInt($("#width").val()/aspRatio));}
+				else if(s=='h'){$("#width").val(parseInt($("#height").val()*aspRatio));}
+			}
+		}
+			
+		function imgCreatePreviewCH(srcPath,editingExistingImg){//alert('imgCreatePreviewCH, srcPath='+srcPath);
+			if(editingExistingImg==1){ //if opening an existing image to edit, assume we'll be using its existing dimensions, alignment and margins
+				$("#match").prop('checked',true);
+				$("#match_dimension").css('display','block');
+			} 
+			//make sure we are referencing the original image source and create a thumbnail image preview
+			//srcPath=srcPath.split('editor').join('_source'); 
+			//alert("/_libs/image_output.php?output=printImg&outputFolder=editorThumb&maxW=210&maxH=100&format=jpg&src="+srcPath);
+			$("#prevImgDiv").load("/_libs/image_output.php?output=printImg&outputFolder=editorThumb&maxW=210&maxH=100&format=jpg&src="+srcPath);
+		}
+		
+		function matchInitValsCH(){
+			//$("#match").prop('checked',true);
+			//$("#match_dimension").css('display','block');
+			if($("#init_vals").val()!=""){
+				$("#image_size").val('0');
+				$init=$("#init_vals").val().split('|');
+				$("#width").val($init[0]);
+				$("#height").val($init[1]);
+				$("#margin_top").val($init[2]);
+				$("#margin_right").val($init[3]);
+				$("#margin_bottom").val($init[4]);
+				$("#margin_left").val($init[5]);
+				$("#align").val($init[6]);
+			}
+		}
+		
+	</script>
+</head>
+<body id="image" style="display: none;">
+<form onsubmit="ImageDialog.update();return false;" action="#">
+	<input type="hidden" name="init_vals" id="init_vals" value="" /><!--this will contain existing image values if available-->
+	<div class="tabs">
+		<ul>
+			<li id="general_tab" class="current"><span><a href="javascript:mcTabs.displayTab('general_tab','general_panel');" onmousedown="return false;">{#advanced_dlg.image_title}</a></span></li>
+		</ul>
+	</div>
+
+	<div class="panel_wrapper">
+		<div id="general_panel" class="panel current">
+        
+        <div id="updatingDiv" style="z-index:101;text-align:center;display:none;position:absolute;top:0px;left:0px;right:0px;bottom:0px;height:100%;width:100%;background:#fff;opacity: 0.95;-moz-opacity: 0.95;filter: alpha(opacity=95);">
+        	<div style="padding-top:150px;font-size:14px;text-align:center;font-weight:bold;">Updating Image</div>
+			<div style="padding-top:20px;"><img src="/_images/shared/_loading/standard.gif" alt="loading" /></div>
+        </div>
+        
+         <table border="0" cellpadding="4" cellspacing="0">
+             <tr>
+                <td class="nowrap" valign="top"><div style="padding-top:3px;"><label for="upload">{#advanced_dlg.image_upload}</label></div></td>
+                <td valign="top" style="padding-bottom:0px;">
+                	<iframe style="height:22px;width:270px;margin:0px;padding:0px;" scrolling="no" frameborder="0" src="/_js/tinymce/jscripts/tiny_mce/plugins/mgshared/uploader.php?mg=image"></iframe>
+                    <table border="0" cellspacing="0" cellpadding="0">
+                        <tr><td id="srcbrowsercontainer">&nbsp;</td></tr>
+                    </table>
+              	</td>
+              </tr>
+              <tr id="imgListTR">
+                <td><label for="image_list">{#advanced_dlg.image_list}</label></td>
+                <td><select id="image_list" name="image_list" onchange="imgSourceSelectCH();" style="width:210px;"></select></td>
+              </tr><tr>
+                <td><label for="image_size">{#advanced_dlg.image_size}</label></td>
+                <td><select id="image_size" name="image_size" onchange="imgSizeSelectCH();">
+                <option value="4">Small</option>
+                <option value="3">Medium</option>
+                <option value="2">Large</option>
+                <option value="1">Original Size</option>
+                <option value="0" selected>Custom Size</option><!--default to custom size - for when images are re-opened-->
+                </select></td>
+              </tr><tr>
+                <td class="nowrap" valign="top"><label for="width">{#advanced_dlg.image_dimensions}</label></td>
+                <td><div style="float:left;margin-right:14px;"><input id="width" name="width" type="text" value="" size="3" maxlength="5" onkeyup="sizeKeyUpCH('w');" />
+                  x
+                  <input id="height" name="height" type="text" value="" size="3" maxlength="5" onkeyup="sizeKeyUpCH('h');" /></div>
+                  <div style="float:left;">
+                      <input id="constrain" name="dimension_style" type="radio" value="constrain" checked /> <label for="constrain">Constrain</label><br />
+                      <input id="crop" name="dimension_style" type="radio" value="crop" /> <label for="crop">Crop</label><br />
+                      <input id="stretch" name="dimension_style" type="radio" value="stretch" /> <label for="stretch">Stretch</label><br />
+                      <div id="match_dimension" style="display:none;"><input id="match" name="dimension_style" type="radio" value="match" onclick="matchInitValsCH();" /> <label for="match" style="color:#660000;">Match current size</label></div>
+                  </div>
+                  <input id="border" name="border" type="hidden" value="" />
+                  </td>
+              </tr><tr>
+                <td valign="top"><label for="image_prev">{#advanced_dlg.image_prev}</label></td>
+                <td><div id="prevImgDiv" style="height:100px;width:210px;"><div style="height:100px;width:210px;background:#ddd;"></div></div></td>
+              </tr>
+              <tr>
+                <td class="nowrap"><label for="align">{#advanced_dlg.image_align}</label></td>
+                <td><select id="align" name="align" onchange="ImageDialog.updateStyle();">
+                    <option value="">{#not_set}</option>
+                    <option value="left">{#advanced_dlg.image_align_left}</option>
+                    <option value="right">{#advanced_dlg.image_align_right}</option>
+                    <option value="center">{#advanced_dlg.image_align_center}</option>
+                    <option value="top">{#advanced_dlg.image_align_top}</option>
+                    <option value="middle">{#advanced_dlg.image_align_middle}</option>
+                    <option value="bottom">{#advanced_dlg.image_align_bottom}</option>
+                    <option value="text-top">{#advanced_dlg.image_align_texttop}</option>
+                    <option value="text-bottom">{#advanced_dlg.image_align_textbottom}</option>
+                    <option value="baseline">{#advanced_dlg.image_align_baseline}</option>
+                  </select></td>
+              </tr>
+              <tr>
+                <td class="nowrap"><label for="margin">{#advanced_dlg.image_margins}</label></td>
+                <td>
+                top <input id="margin_top" name="margin_top" type="text" value="10" style="width:20px;" maxlength="3" onchange="ImageDialog.updateStyle();" />
+                &nbsp;btm <input id="margin_bottom" name="margin_bottom" type="text" value="10" style="width:20px;" maxlength="3" onchange="ImageDialog.updateStyle();" />
+                &nbsp;left <input id="margin_left" name="margin_left" type="text" value="10" style="width:20px;" maxlength="3" onchange="ImageDialog.updateStyle();" />
+                &nbsp;right <input id="margin_right" name="margin_right" type="text" value="10" style="width:20px;" maxlength="3" onchange="ImageDialog.updateStyle();" />
+               </td>
+              </tr>
+              <!--<tr>
+                <td class="nowrap"><label for="vspace">{#advanced_dlg.image_vspace}</label></td>
+                <td><input id="vspace" name="vspace" type="text" value="10" size="3" maxlength="3" onchange="ImageDialog.updateStyle();" /></td>
+              </tr>
+              <tr>
+                <td class="nowrap"><label for="hspace">{#advanced_dlg.image_hspace}</label></td>
+                <td><input id="hspace" name="hspace" type="text" value="10" size="3" maxlength="3" onchange="ImageDialog.updateStyle();" /></td>
+              </tr>-->
+              <!--<tr>
+                <td class="nowrap"><label for="border">{#advanced_dlg.image_border}</label></td>
+                <td><input id="border" name="border" type="text" value="" size="3" maxlength="3" onchange="ImageDialog.updateStyle();" /></td>
+              </tr>-->
+              <tr>
+                <td class="nowrap"><label for="alt">{#advanced_dlg.image_alt}</label></td>
+                <td><input id="alt" name="alt" type="text" value="" style="width: 208px" /></td>
+              </tr>
+            <tr>
+                <td class="nowrap"><label for="src">{#advanced_dlg.image_src}</label></td>
+                <td><input id="src" name="src" type="text" class="mceFocus" value="" style="width:208px;" onchange="ImageDialog.getImageData();" /></td>
+              </tr>
+              </table>
+		</div>
+        <script type="text/javascript">ImageDialog.updateStyle();//force update here to pickup default values </script>
+	</div>
+
+	<div class="mceActionPanel">
+		<input type="submit" id="insert" name="insert" value="{#insert}" />
+		<input type="button" id="cancel" name="cancel" value="{#cancel}" onclick="tinyMCEPopup.close();" />
+	</div>
+</form>
+</body>
+</html>

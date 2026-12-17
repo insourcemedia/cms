@@ -1,0 +1,76 @@
+/*multifile uploader*/
+
+#mfu_enclose{width:100%;padding-top:6px;}
+#mfu_inputs{padding-bottom:10px;}
+#mfu_files{width:100%;}
+#mfu_select{
+  position: relative;
+  overflow: hidden;
+	background:#b8b8b8;color:#fff;height:55px;padding-top:21px;width:35%;display:block;float:left;margin:0px;
+	-webkit-box-sizing: border-box; /* Safari/Chrome, other WebKit */
+	   -moz-box-sizing: border-box;    /* Firefox, other Gecko */
+			box-sizing: border-box;         /* Opera/IE 8+ */
+}
+#mfu_select_ie9{width:100%;}
+#mfu_select:hover{background:#d0d0d0;}
+#mfu_select input{
+  position: absolute;
+  top: 0;
+  right: 0;
+  margin: 0;
+  opacity: 0;
+  -ms-filter: 'alpha(opacity=0)';
+  font-size: 200px;
+  direction: ltr;
+  cursor: pointer;
+}
+
+/* Fixes for IE < 8 */
+@media screen\9 {
+  #mfu_select input{
+    filter: alpha(opacity=0);
+    font-size: 100%;
+    height: 100%;
+  }
+}
+#mfu_dropzone{width:62%;display:block;float:right;height:55px;margin:0px 0px 0px 3%;padding:9px 4px 4px 4px;cursor:pointer;
+	text-align:center;font-size:14px;
+	border:2px dashed #dbdbdb;background:#f2f2f2;color:#666;
+	-moz-border-radius: 4px; -webkit-border-radius: 4px; border-radius: 4px;
+	-webkit-box-sizing: border-box; /* Safari/Chrome, other WebKit */
+	   -moz-box-sizing: border-box;    /* Firefox, other Gecko */
+			box-sizing: border-box;         /* Opera/IE 8+ */
+}
+#mfu_dropzone.hover{border:2px dashed #b5b5b5;background:#dcdcdc;color:#444;}
+#mfu_dropzone.in{border:2px dashed #b5b5b5;background:#dcdcdc;color:#444;}
+#mfu_dropzone.fade{
+    -webkit-transition: all 0.3s ease-out;
+    -moz-transition: all 0.3s ease-out;
+    -ms-transition: all 0.3s ease-out;
+    -o-transition: all 0.3s ease-out;
+    transition: all 0.3s ease-out;
+    opacity: 1; 
+}
+#mfu_results{clear:both;}
+#mfu_uploadFiles{display:none;line-height:normal;border:1px solid #dbdbdb;background:#f2f2f2;color:#666;-moz-border-radius: 4px; -webkit-border-radius: 4px; border-radius: 4px;padding:12px 16px 12px 16px;margin-bottom:8px;}
+#mfu_uploadFileList{list-style-position:outside;margin:0px;padding:0px;margin-left:14px;}
+#mfu_uploadFileList li{padding:0px;margin:0px;padding-top:8px;line-height:normal;white-space:normal;}
+
+#mfu_overallProgress{display:none;border:1px solid #b5b5b5;background:#dcdcdc url(/_images/shared/crosshatch-med.png);height:22px;width:100%;-moz-border-radius: 4px; -webkit-border-radius: 4px; border-radius: 4px;overflow:hidden;
+	-webkit-box-sizing: border-box; /* Safari/Chrome, other WebKit */
+	   -moz-box-sizing: border-box;    /* Firefox, other Gecko */
+			box-sizing: border-box;         /* Opera/IE 8+ */}
+#mfu_overallProgressBar{background:#f15b2b;height:22px;width:0%;
+    -webkit-transition: all 0.3s ease-out;
+    -moz-transition: all 0.3s ease-out;
+    -ms-transition: all 0.3s ease-out;
+    -o-transition: all 0.3s ease-out;
+    transition: all 0.3s ease-out;
+	}
+.mfu_file_success{color:#009900;}
+.mfu_file_fail{text-decoration:line-through;}
+
+@media only screen and (max-width: 599px) {
+	#mfu_select{width:100%;}
+	#mfu_dropzone{display:none;}
+}

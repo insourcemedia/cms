@@ -1,0 +1,52 @@
+/*admin multifile uploader*/
+
+.mfu_enclose{width:100%;padding-top:0px;padding-bottom:4px;}
+.mfu_inputs{padding-bottom:0px;}
+.mfu_files{width:100%;}
+.mfu_select{
+   position: relative;
+   overflow: hidden;
+   height:44px;padding-top:15px;width:35%;display:block;float:left;margin:0px;text-align:center;
+   box-sizing: border-box;     
+}
+.mfu_select input[type=file]{
+  position: absolute;
+  top: 0;
+  right: 0;
+  height:44px;
+  margin: 0;
+  opacity: 0;
+  font-size: 200px;
+  direction: ltr;
+  cursor: pointer;
+}
+.mfu_dropzone{
+   width:62%;display:block;float:right;height:44px;margin:0px 0px 0px 3%;padding:6px 4px 4px 4px;cursor:pointer;
+	text-align:center;font-size:11px;border:2px dashed #687f71;background:#fcfffd;color:#2a3730;border-radius:4px;box-sizing:border-box;
+}
+.mfu_dropzone.hover,.mfu_dropzone.in{border:2px dashed #0b2841;background:#ccdcea;color:#0b2841;}
+
+.mfu_dropzone.fade{transition: all 0.3s ease-out;opacity: 1;}
+
+.mfu_uploadCancel{float:right;}
+
+.mfu_results{clear:both;text-align:left;}
+
+.mfu_uploadFiles{display:none;line-height:normal;border:1px solid #0b2841;background:#e6edf4;color:#0b2841;border-radius:4px;padding:8px 12px 10px 12px;margin-bottom:8px;}
+
+.mfu_uploadFileList li.mfu_filenames{padding:8px 0px 0px 0px;margin:0px 0px 0px 10px;line-height:normal;list-style-position:outside;}
+
+.mfu_overallProgress{display:none;border:1px solid #b5b5b5;background:#dcdcdc url(/_images/shared/crosshatch-med.png);height:22px;width:50%;margin:0 auto;border-radius:4px;overflow:hidden;box-sizing: border-box;}
+
+.mfu_overallProgressBar{background:#105ea0;height:22px;width:0%;transition: all 0.3s ease-out;}
+
+.mfu_file_success{color:#009900;}
+
+.mfu_file_fail{color:#990000;text-decoration:line-through;}
+
+.mfu_uploadingOverlay{z-index:9900;text-align:center;display:none;position:absolute;top:0px;left:0px;right:0px;bottom:0px;height:100%;width:100%;background:#fff;opacity:0.95;font-size:14px;}
+
+.mfu_uploadingTitle{padding:20px 0px 20px 0px;font-size:14px;font-weight:bold;color:#009900;}
+
+#recordPopBody .mfu_uploadingTitle{padding:50px 0px 20px 0px;}
+

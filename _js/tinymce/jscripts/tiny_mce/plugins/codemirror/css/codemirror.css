@@ -1,0 +1,35 @@
+.defaultSkin span.mce_codemirror {
+	background:#ff0000 url(../img/cm.gif) no-repeat;	
+}
+.CodeMirrorFrame {
+	border:1px solid #535353;	
+}
+.CodeMirrorToolBar
+{
+	/*border:1px solid black;
+	border-bottom:none;*/
+	background:#535353;
+	margin:0px;
+	padding:0px;
+	text-align:center;
+}
+.CMBtn
+{
+	/*border:1px solid black;
+	background:#f0c6c6;*/
+	color:#ba0000;
+	border:none;
+	background:url(../../../themes/advanced/skins/o2k7/img/editor-btn-bkgd.png) repeat-x;
+	font :bold 10px verdana;
+	margin:2px 3px 3px 3px;
+	cursor:pointer;
+	-moz-border-radius: 2px;
+	-webkit-border-radius: 2px;
+	border-radius: 2px;
+	padding:5px 8px 5px 8px;
+	width:98%;
+}
+
+.CMBtn:hover{
+	background:#ffe59f url(../../../themes/advanced/skins/o2k7/img/editor-btn-bkgd-over.png) left top repeat-x;
+}
