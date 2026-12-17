@@ -39,7 +39,7 @@ $gwCredsArg=$gwPmtType.'|'.$gwPmtAcct;
 
 #error_log('gwAction: '.$gwAction.', gwPmtType: '.$gwPmtType.', gwPmtPath: '.$gwPmtPath.', gwPmtAcct: '.$gwPmtAcct.', gwPmtCt: '.$gwPmtCt.', gwCurCode: '.$gwCurCode.', gwTwoStep: '.$gwTwoStep.', gwCredsArg: '.$gwCredsArg.', gwPmtVar: '.$gwPmtVar);
 if($gwAction=='webhooks'){
-   \Stripe\Stripe::setApiKey(accessData('gatewayPIN',$gwCredsArg,'stripe')); //set API access for webhooks use - third parameter ensures use of stripe creds for multi-processor sites (HODAG)
+   \Stripe\Stripe::setApiKey(accessData('gatewayPIN',$gwCredsArg,'stripe')); //set API access for webhooks use - third parameter ensures use of stripe creds for multi-processor sites (HODAG) 
 }else{
    #error_log('gwCredsArg: '.$gwCredsArg.', key: '.accessData('gatewayPIN',$gwCredsArg,'stripe'));
    $stripe = new \Stripe\StripeClient(accessData('gatewayPIN',$gwCredsArg,'stripe')); //setup stripe client for all other processes - third parameter ensures use of stripe creds for multi-processor sites (HODAG)
