@@ -2,7 +2,7 @@
 
 //relative includes since this script may be called from the command line
 $libsPath=dirname(__FILE__).'/'; 
-require_once($libsPath."mobile_detect".(floatval(getPhpVersion())<7.4?"_php73":"").".php");
+require_once($libsPath."mobile_detect.php");
 require_once($libsPath."html2text.php");
 require_once($libsPath."media_probe.php");
 
