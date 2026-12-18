@@ -5,7 +5,7 @@ $subcatAlert=""; //reset alert var
 if(strpos($_SERVER['PHP_SELF'],'_associate_subcatgroups')===false){ #error_log('reset');
 	//when this script is first being included in enclosing script, look for an estoreItems value for the current record
 	$subcatAssocCol=$subcatAssocCol?$subcatAssocCol:'assocSubCatGroups';
-	$_SESSION[$_SESSION['curPanel'].'AssocSubCatGroups']=($row[$subcatAssocCol]?unserialize($row[$subcatAssocCol]):array());
+	$_SESSION[$_SESSION['curPanel'].'AssocSubCatGroups']=($row[$subcatAssocCol]?unserialize($row[$subcatAssocCol],['allowed_classes'=>false]):array());
 	$_SESSION[$_SESSION['curPanel'].'AssocSubCatGroup']=$subcatAssocGroup; //$subcatAssocGroup should be provided by the enclosing script
 	//next setup enclosing HTML if being included in an enclosing script ?>
     <tr <?php if($subcatAssocClass){print $subcatAssocClass;} ?>> 

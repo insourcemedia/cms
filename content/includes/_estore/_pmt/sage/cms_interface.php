@@ -116,7 +116,7 @@ function runSageTxn($txnID=0){
 			#curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, TRUE);
 
 			$res = curl_exec($ch); // make the post.
-			curl_close($ch); // shut down the curl library.
+			#curl_close($ch); // shut down the curl library.
 			#echo $res . "<br />\n"; // this is the response.
 			#error_log('Sage response: '.$res);
 			#error_log('Sage Error Code: '.trim(substr($res,2,6)));

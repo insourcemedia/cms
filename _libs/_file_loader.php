@@ -9,7 +9,7 @@ if(@$estoreMediaCk==1){
 	if(processDB('rowCt',$mpRes)==0){$showMedia=0;}else{
 		$mpRow=processDB('assoc',$mpRes);
 		//next, make sure the requested video actually appears in this order
-		$mpItems=unserialize($mpRow['items']); $mpFound=0;
+		$mpItems=unserialize($mpRow['items'],['allowed_classes'=>false]); $mpFound=0;
 		foreach($mpItems as $mpItem){if($mpItem['id']==$qstr[3]){$mpFound=1;break;}}
 		if($mpFound!=1){$showMedia=0;}else{
 			//lastly, make sure the requested link has not expired

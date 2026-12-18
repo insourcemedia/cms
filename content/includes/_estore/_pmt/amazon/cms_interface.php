@@ -31,7 +31,8 @@ function amazonPayAction($rt,$arg=""){ if(accessData('amz_prelog')){error_log('a
         'region'        => 'us'                // Must be one of: 'us', 'eu', 'jp' 
     );
 
-    $headers = array('x-amz-pay-Idempotency-Key' => uniqid()); //used by some API calls below
+    #$headers = array('x-amz-pay-Idempotency-Key' => uniqid()); //used by some API calls below
+    $headers = array('x-amz-pay-Idempotency-Key' => bin2hex(random_bytes(16))); //used by some API calls below - php 8+ 12-18-26
 
     $client = new Amazon\Pay\API\Client($amazonpay_config);
 

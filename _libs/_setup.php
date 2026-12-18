@@ -1443,7 +1443,7 @@ function accessData($req='',$arg='',$arg2=''){
 				$retArray=array();
 				//NOTE that the estore prefs have been moved into the master prefs database - the estore prefs should no-longer be called, so this is just for safety if I missed updating any script
 				@$nRes=processDB('query',"SELECT `prefs` FROM `_site_setup` WHERE `name`='".($arg=='estore'?'master':$arg)."' LIMIT 1");
-				if(@processDB('rowCt',$nRes)>0){@$nRow=processDB('assoc',$nRes); $retArray=unserialize($nRow['prefs']);}
+				if(@processDB('rowCt',$nRes)>0){@$nRow=processDB('assoc',$nRes); $retArray=unserialize($nRow['prefs'],['allowed_classes'=>false]);}
 				//if this is the estore prefs, OR masterPrefs and the estore is active, also add any estoreSetup data
 				if($arg=='estore'||($arg=='master'&&(accessData('estoreActive')||accessData('estoreForcePrefs')))){$retArray=array_merge($retArray,accessData('estoreSetup'));}
 				//setup session if not a return array request, otherwise immediately return the array

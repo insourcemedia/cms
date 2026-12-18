@@ -103,7 +103,7 @@ switch($route){
                         $newRow=1;
                         $route='display';
                         $rLn=0;
-                        $invOpts=$row[$optCol]?unserialize($row[$optCol]):array();
+                        $invOpts=$row[$optCol]?unserialize($row[$optCol],['allowed_classes'=>false]):array();
                         $rCt=count($invOpts);
                         foreach($invOpts as $item){
                             $rLn++;

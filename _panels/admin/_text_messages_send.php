@@ -226,7 +226,7 @@ ob_start(); //begin capture of HTML generated below
                                             if(in_array($uNum,$mOldRecips)){continue;} //dont continue if the current message has already been sent to this number
                                             $oRes=processDB('query',"SELECT `items`,`submitDate` FROM `_estore_transactions` WHERE `acctID`='".$uRow['id']."' OR `eAdd`='".$uRow['eAdd']."' ORDER BY `submitDate` ASC");
                                             while($oRow=processDB('assoc',$oRes)){
-                                                $items=unserialize($oRow['items']); #errorLogArray($items);
+                                                $items=unserialize($oRow['items'],['allowed_classes'=>false]); #errorLogArray($items);
                                                 foreach($items as $item){#error_log($item['id'].', '.$item['title']);
                                                     $ttlKey=explode(' ',trim($item['title']));
                                                     $pKey=alphaNumOnly($ttlKey[0],0,1,1,0).'__'.$item['id']; //$str="",$allOkChars=0,$noSpaces=0,$noLineBreaks=0,$allowCommas=0

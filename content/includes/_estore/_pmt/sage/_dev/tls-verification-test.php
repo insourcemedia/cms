@@ -19,7 +19,7 @@
    #curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, TRUE);
 
    $res = curl_exec($ch); // make the post.
-   curl_close($ch); // shut down the curl library.
+   #curl_close($ch); // shut down the curl library.
    error_log('Sage curl returned: '.$res); // this is the response.
 
 

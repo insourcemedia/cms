@@ -136,7 +136,7 @@ if(intval($p)==1){ #error_log('p=1');
 					if(accessData('estoreActive') && accessData('cartType')=='onsite'){
 						//if there is no cart, or the cart is empty, AND there is saved cart content, setup a new cart session and attempt to move any saved items that are still available into the live cart
 						if($uRow['cart'] && (!@$_SESSION['cart'] || @$_SESSION['cart']['itemCount']==0)){
-							$savedCart=unserialize($uRow['cart']);  
+							$savedCart=unserialize($uRow['cart'],['allowed_classes'=>false]);  
 							if($savedCart['itemCount']>0){
 								foreach($savedCart['items'] as $scK => $scV){
 									$itmList.=($itmList?'~':'').'add|'.$scV['id'].'|'.$scV['qty'].'|'.$scV['itmOpt'];
@@ -211,7 +211,7 @@ if(intval($p)==1){ #error_log('p=1');
 				if(accessData('accountEstoreItemAssoc') && accessData('accountEstoreItemDupCheck')){
 					$uCkRes=processDB('query',"SELECT `estoreItems` FROM `_usracts` WHERE `id`='".$_SESSION['usract']['id']."' LIMIT 1");
 					$uCkRow=processDB('assoc',$uCkRes);
-					$uCkItems=$uCkRow['estoreItems']?unserialize($uCkRow['estoreItems']):array();
+					$uCkItems=$uCkRow['estoreItems']?unserialize($uCkRow['estoreItems'],['allowed_classes'=>false]):array();
 					foreach($uCkItems as $k => $v){
 						foreach($_SESSION['cart']['items'] as $ik => $iv){
 							if($v['id']==$iv['id'] && strpos($ik,'promoItem')===false){#error_log('vID='.$v['id'].', ik='.$ik.', ivID='.$iv['id']);
@@ -688,7 +688,7 @@ if(intval($p)==1){ #error_log('p=1');
 		case 'infopages':
 			if($_SESSION['usract']['id'] && $rID){
 				@$uRow=processDB('queryAssoc',("SELECT `infopages` FROM `_usracts` WHERE `id`='".$_SESSION['usract']['id']."' LIMIT 1"));
-				$infoPages=$uRow['infopages']?unserialize($uRow['infopages']):array();
+				$infoPages=$uRow['infopages']?unserialize($uRow['infopages'],['allowed_classes'=>false]):array();
 				if(!in_array($rID,$infoPages)){
 					$infoPages[]=$rID;
 					$uRes2=processDB('query',"UPDATE `_usracts` SET `infopages`='".escapeString(serialize($infoPages))."' WHERE `id`='".$_SESSION['usract']['id']."' LIMIT 1");
@@ -1073,8 +1073,8 @@ if(intval($p)==1){ #error_log('p=1');
                         //get existing pmt array from user account
                         $uRes=processDB('query',"SELECT `pmt`,`apmt` FROM `_usracts` WHERE `id`='".$_SESSION['usract']['id']."' LIMIT 1");
                         $uRow=processDB('assoc',$uRes);
-                        $pmt=$uRow['pmt']?unserialize(decryptData($pmtPswd,$uRow['pmt'])):array();
-                        $apmt=$uRow['apmt']?unserialize(decryptData(accessData('encstr'),$uRow['apmt'])):array();
+                        $pmt=$uRow['pmt']?unserialize(decryptData($pmtPswd,$uRow['pmt']),['allowed_classes'=>false]):array();
+                        $apmt=$uRow['apmt']?unserialize(decryptData(accessData('encstr'),$uRow['apmt']),['allowed_classes'=>false]):array();
                         //now update requested payment type
                         switch($pMethod){
                            case 'cc': $updateVals=array('ccName','ccType','ccNum','ccExpM','ccExpY'); break;
@@ -1193,7 +1193,7 @@ if(intval($p)==1){ #error_log('p=1');
 				//update order total if applicable
 				$newTotal=$noAmtMod?$oRow['pmtTotal']:$reqVars['orderTotal'];
 				//unpack the item data for display in email below
-				$items=$oRow['items']?unserialize($oRow['items']):array(); 
+				$items=$oRow['items']?unserialize($oRow['items'],['allowed_classes'=>false]):array(); 
 				//if this order was processed via a payment gateway, update the gateway
 				if(!$alert && (accessData('gatewayTransactionsDisplay') || accessData($oRow['pmtMethod'].'Process')=='gateway') && $oRow['txnID']){
 					if(accessData('gatewayRecurringUpdates') /*&& !accessData('pmtFreqUseOnsitePmtData')*/){ //update the gateway with recurring payment update data if recurring payments are being managed via the gateway and NOT locally
@@ -1234,7 +1234,7 @@ if(intval($p)==1){ #error_log('p=1');
 						case 'update':
 							//first update the local orders database record - if there is only ONE ITEM in the items array, update its value to match the new amount
 							if($oRow['pmtType']=='donation' && !$noAmtMod && $newTotal!=$oRow['pmtTotal'] && count($items)==1){foreach($items as $k => $v){$items[$k]['itemTotal']=$newTotal;}}
-							$costs=unserialize($oRow['costs']); $costs['orderTotal']=$newTotal;
+							$costs=unserialize($oRow['costs'],['allowed_classes'=>false]); $costs['orderTotal']=$newTotal;
 							$upRes=processDB('query',"UPDATE `_estore_transactions` SET `items`='".escapeString(serialize($items))."',`costs`='".escapeString(serialize($costs))."'".($newPmtFreqType?",`pmtFreqType`='".$newPmtFreqType."'":'').
 							($newWithdrawalDate?",`pmtWithdrawal`='".$newWithdrawalDate."'":'').",`pmtFrequency`='".$newFreq."',`pmtFreqAlert`='0',`pmtTotal`='".$newTotal."',`tStamp`='".time()."' WHERE `id`='".$reqVars['rID']."' LIMIT 1");
 							if(!$upRes){$alert="Unable to update recurring ".strtolower($pmtTypeDesc).".  Please try again.";}
@@ -2330,8 +2330,8 @@ if(!empty($txn) || !empty($inline)){ //nothing more needed - the $alert message 
                     <?php
 						@$uRes=processDB('query',"SELECT `tripstart`,`tripinfo`,`infopages` FROM `_usracts` WHERE `id`='".$_SESSION['usract']['id']."' LIMIT 1");
 						@$uRow=processDB('assoc',$uRes);
-						$tripInfo=$uRow['tripinfo']?unserialize($uRow['tripinfo']):array();
-						$infoPages=$uRow['infopages']?unserialize($uRow['infopages']):array();
+						$tripInfo=$uRow['tripinfo']?unserialize($uRow['tripinfo'],['allowed_classes'=>false]):array();
+						$infoPages=$uRow['infopages']?unserialize($uRow['infopages'],['allowed_classes'=>false]):array();
                     ?>
                     <table border="0" cellpadding="0" cellspacing="0" width="100%" style="line-height:normal;" class="acctInputsTable">
                         <tr>
@@ -2709,7 +2709,7 @@ if(!empty($txn) || !empty($inline)){ //nothing more needed - the $alert message 
 									if(processDB("rowCt",$fmRes)>0){
 										while($fmRow=processDB('assoc',$fmRes)){
 											$fID=$fmRow['fID'];#explode(',',$fmRow['fIDs']);$fID=array_pop($fID);
-											#$rDataTmp=!$fmRow['fData']?array():unserialize(decryptData(accessData('encstr'),$fmRow['fData'])); $rDataByID=array();
+											#$rDataTmp=!$fmRow['fData']?array():unserialize(decryptData(accessData('encstr'),$fmRow['fData']),['allowed_classes'=>false]); $rDataByID=array();
 											#foreach($rDataTmp as $fbID => $fbSaved){
 											#	$rDataByID['_'.$fbSaved['rID']]=array_merge($fbSaved,array('orderKey'=>$fbID));
     										#}
@@ -3894,7 +3894,7 @@ if(!empty($txn) || !empty($inline)){ //nothing more needed - the $alert message 
 						$rGlUL=$_SESSION['usract']['documents']?array_reverse(explode('|',$_SESSION['usract']['documents'])):array(); //show newest files first
                   if($GLOBALS['masSite']){
                      if($_SESSION['usract']['documents_watermark']){
-                        $rGlUL=array_merge($rGlUL,unserialize($_SESSION['usract']['documents_watermark']));
+                        $rGlUL=array_merge($rGlUL,unserialize($_SESSION['usract']['documents_watermark'],['allowed_classes'=>false]));
                      }
                      if($_SESSION['usract']['permLibFiles']){
                         $rsrcRes=processDB('query',"SELECT * FROM `_media_uploads` WHERE `id` IN (".str_replace('~',',',$_SESSION['usract']['permLibFiles']).") AND `approved`='1' AND `libfile_1`!=''");
@@ -4064,7 +4064,7 @@ if(!empty($txn) || !empty($inline)){ //nothing more needed - the $alert message 
 										$wRow=$wRows[$wItmCkID]; $wRowCt++; $itmLink=prepActionLink($wRow['id'],'html|_estore_items',"href",urlPrepString($wRow['title']));
 										$wItmInv=$wRow['inventory'];
 										if($wItmOpt && $wRow['invArray']){
-											$itemOpts=unserialize($wRow['invArray']);
+											$itemOpts=unserialize($wRow['invArray'],['allowed_classes'=>false]);
 											$wItmInv=intval($itemOpts[$wItmOpt]['inventory']);
 										}
 										print '<tr class="'.($wRowCt%2==0?'even':'odd').'">';
@@ -4517,7 +4517,7 @@ if(!empty($txn) || !empty($inline)){ //nothing more needed - the $alert message 
 									}
 									//if this is a donations only system, assume only one item per order, and use that item name as the order title, rather than the order number
 									if(accessData('eDonationsActive') && !accessData('estoreActive')){
-										$items=$oRow['items']?unserialize($oRow['items']):array(); #$itemCt=count($items); //unpack the item data
+										$items=$oRow['items']?unserialize($oRow['items'],['allowed_classes'=>false]):array(); #$itemCt=count($items); //unpack the item data
 										foreach($items as $item){$iTitle.=($iTitle?'<br />':'')/*.'$'.$item['itemTotal'].' - '*/.$item['title'];}
 									}else{
 										$iTitle.=(!$iTitle?'#':'').$oRow['orderID'];
@@ -4656,7 +4656,7 @@ if(!empty($txn) || !empty($inline)){ //nothing more needed - the $alert message 
 						<div class="acctStatusBarAlert">** Please log in to view account information **</div><?php 
 					}elseif($rt=='items'){ //ONLY load this data in ajax call - so it doesnt load TWICE (once when loading inital page code, then again on ajax)
 						$uRes=processDB('query',"SELECT * FROM `_usracts` WHERE `id`='".$_SESSION['usract']['id']."' LIMIT 1");
-						$uRow=processDB('assoc',$uRes); $uItems=$uRow['estoreItems']?unserialize($uRow['estoreItems']):array(); $itemIDs=array(); $itemRecords=array(); $itemRecCt=0;
+						$uRow=processDB('assoc',$uRes); $uItems=$uRow['estoreItems']?unserialize($uRow['estoreItems'],['allowed_classes'=>false]):array(); $itemIDs=array(); $itemRecords=array(); $itemRecCt=0;
 						if(count($uItems)>0){
 							foreach($uItems as $k => $v){$itemIDs[]=$v['id'];}
                      $storeCats=!empty($_SESSION['masterPrefs']['shopCategorized']) && empty($_SESSION['masterPrefs']['shopMultiCats'])?1:0;
@@ -4751,7 +4751,7 @@ if(!empty($txn) || !empty($inline)){ //nothing more needed - the $alert message 
                            $reorderFreq=pmtFreqTitles();
                            $renewalFreq=array('Monthly_'=>'Monthly'); if($_SESSION['masterPrefs']['memCostAnnual']){$renewalFreq['Annual_']='Annual';}
                            while($sRow=processDB('assoc',$sRes)){
-                              $item=unserialize($sRow['item']);
+                              $item=unserialize($sRow['item'],['allowed_classes'=>false]);
                               $showFail=$sRow['failDate'] && $sRow['failDate']>=$sRow['nextDate']?1:0;
                               $curFreq=$sRow['pmtFreq'].'_';
                               $freqList=$sRow['pmtType']=='reorder'?$reorderFreq:$renewalFreq;
@@ -4838,7 +4838,7 @@ if(!empty($txn) || !empty($inline)){ //nothing more needed - the $alert message 
 								$uRow=processDB('assoc',$uRes);
 								//setup payment password - this is ONLY used to decrypt saved payment data - session payment data will be encrypted with the default cryptPswd - since potentially not all users will be logged in
 								$pmtPswd=$_SESSION['usract']['pswd']?decryptData(accessData('encstr'),$_SESSION['usract']['pswd']).accessData('getSalt'):0;
-								if($uRow['pmt'] && $pmtPswd){$pmtData=unserialize(decryptData($pmtPswd,$uRow['pmt']));}
+								if($uRow['pmt'] && $pmtPswd){$pmtData=unserialize(decryptData($pmtPswd,$uRow['pmt']),['allowed_classes'=>false]);}
 							}
 						}
 						$showingUpdateOpts=$_SERVER['HTTPS']||!accessData('liveServer')?1:0;

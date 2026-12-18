@@ -45,7 +45,7 @@ function customCellContent($curCol,$cData,$row){
          $pRow=processDB('queryAssoc',"SELECT * FROM `_estore_items` WHERE `id`='".intval(substr($prod[0],1))."' LIMIT 1");
          $pTitle=$pRow['title'];
          if($prod[1]){
-            $itemOpts=unserialize($pRow['invArray']);
+            $itemOpts=unserialize($pRow['invArray'],['allowed_classes'=>false]);
             $pTitle.=' : '.$itemOpts[$prod[1]]['title'];
          }
          $cData=$pTitle;

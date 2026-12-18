@@ -487,7 +487,7 @@ class umTransaction {
 		if(trim($this->pin))
 		{
 			// generate random seed value
-			$seed = microtime(true) . rand();
+			$seed = bin2hex(random_bytes(16));#microtime(true) . rand();
 
 			// assemble prehash data
 			$prehash = $this->command . ":" . trim($this->pin) . ":" . $this->amount . ":" . $this->invoice . ":" . $seed;
@@ -771,7 +771,7 @@ class umTransaction {
 
 	function getSession()
 	{
-		$seed = md5(mt_rand());
+		$seed = bin2hex(random_bytes(16));#= md5(mt_rand());
 		$action = 'getsession';
 
 		// build hash
@@ -1271,10 +1271,10 @@ class umTransaction {
 			$this->errorcode=10132;
 			$this->blank=1;
 			$this->transporterror=$this->curlerror=curl_error($ch);
-			curl_close ($ch);
+			#curl_close($ch);
 			return false;
 		}
-		curl_close ($ch);
+		#curl_close($ch);
 		$this->rawresult=$result;
 
 		if($soapcall) {
@@ -1342,7 +1342,7 @@ class umTransaction {
 			} else if(isset($GLOBALS['php_errormsg'])) {
 				$this->transporterror=$GLOBALS['php_errormsg'];
 			}
-			//curl_close ($ch);
+			//#curl_close($ch);
 			return false;
 		}
 
@@ -1359,7 +1359,7 @@ class umTransaction {
 			$this->blank=1;
 			fclose($fd);
 			//$this->curlerror=curl_error($ch);
-			//curl_close ($ch);
+			//#curl_close($ch);
 			return false;
 		}
 

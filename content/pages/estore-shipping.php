@@ -86,7 +86,7 @@ if(!$alert && !$_SESSION['cart']['shipping'] && accessData('txnUserAccts') && @$
 	@$res=processDB('query',"SELECT * FROM `_usracts` WHERE `id`='".$_SESSION['usract']['id']."' LIMIT 1");
 	@$row=processDB('assoc',$res);
 	//read in default shipping data - first check for saved shipping data, and use that if available, otherwise use account address values
-	if($row['shipping']&&!accessData('ignoreSavedShipping')){$shipping=unserialize($row['shipping']);}else{$shipping=array();}
+	if($row['shipping']&&!accessData('ignoreSavedShipping')){$shipping=unserialize($row['shipping'],['allowed_classes'=>false]);}else{$shipping=array();}
 	$_SESSION['cart']['shipping']=array();
 	foreach($shipList as $curVar => $req){
 		switch($curVar){

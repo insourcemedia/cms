@@ -135,7 +135,7 @@ $fadeImgResID=$fadeImgCkID?$fadeImgCkID:$pData['id'];
 if(!$imgRows){$imgRows=array();
 	//if fadeImgTbl=='column' then this is a gallery collection and not a database lookup - setup for ipoint
 	if($fadeImgTbl=='column'){
-		$galleryData=is_array($fadeImgCol)?$fadeImgCol:($pData[$fadeImgCol]?unserialize($pData[$fadeImgCol]):array());
+		$galleryData=is_array($fadeImgCol)?$fadeImgCol:($pData[$fadeImgCol]?unserialize($pData[$fadeImgCol],['allowed_classes'=>false]):array());
 		foreach($galleryData as $gD){
 			if($gD['image'] && empty($gD['hide'])){
 				#$imgSetup=array('galImg'=>$gD['image'],'galImg_cap'=>$gD['alt'],'title'=>$gD['title'],'subtitle'=>$gD['subtitle']?$gD['subtitle']:$gD['description'],'cropW'=>$gD['cropW'],'cropH'=>$gD['cropH'],'thumb'=>$gD['thumb'],'overlay'=>$gD['overlay']);#error_log($gD['cropW']);

@@ -115,7 +115,7 @@ function customCellContent($curCol,$cData,$row){ #error_log($curCol);
 		case 'shipping':
 		case 'billing':
 			if($cData){
-				$data=unserialize($cData);		
+				$data=unserialize($cData,['allowed_classes'=>false]);		
 				$cData=$data['name']."\n".$data['address']."\n".$data['city'].", ".$data['state']."  ".$data['zip']."\n".$data['country'].($data['phone']?"\n".$data['phone']:"").($data['fax']?"\nfax: ".$data['fax']:"");
 			}
 		break;

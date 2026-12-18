@@ -120,7 +120,7 @@ switch($route){
 						$fbSurvey=$row['survey'];
 						$fbQuiz=$row['quiz'];
 						$fbPayments=$row['payments'];
-						$fInputs=unserialize(!$recordID && !empty($defInputs)?$defInputs:$row["formInputs"]); //$defInputs added for WWITM 3-8-24
+						$fInputs=unserialize(!$recordID && !empty($defInputs)?$defInputs:$row["formInputs"],['allowed_classes'=>false]); //$defInputs added for WWITM 3-8-24
 
 						//1-4-22 HODAG - REMOVE any automatically added payment quantity inputs
 						foreach($fInputs as $fk => $fb){

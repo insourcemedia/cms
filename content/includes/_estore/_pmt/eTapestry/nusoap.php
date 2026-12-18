@@ -895,7 +895,8 @@ class nusoap_base
             $sec = time();
             $usec = 0;
         }
-        return strftime('%Y-%m-%d %H:%M:%S', $sec) . '.' . sprintf('%06d', $usec);
+        #return strftime('%Y-%m-%d %H:%M:%S', $sec) . '.' . sprintf('%06d', $usec);
+        return date('Y-m-d H:i:s', $sec) . '.' . sprintf('%06d', $usec); //php 8+
     }
 
     /**
@@ -3218,7 +3219,7 @@ class soap_transport_http extends nusoap_base
                 }
                 $this->debug($err);
                 $this->setError($err);
-                curl_close($this->ch);
+                #curl_close($this->ch);
                 return false;
             } else {
                 //echo '<pre>';
@@ -3227,7 +3228,7 @@ class soap_transport_http extends nusoap_base
             }
             // close curl
             $this->debug('No cURL error, closing cURL');
-            curl_close($this->ch);
+            #curl_close($this->ch);
 
             // try removing skippable headers
             $savedata = $data;
@@ -4204,7 +4205,7 @@ class nusoap_server extends nusoap_base
             }
             $funcCall .= ');';
             $this->debug('in invoke_method, function call: ' . $funcCall);
-            @eval($funcCall);
+            eval($funcCall);
         } else {
             if ($class == '') {
                 $this->debug('in invoke_method, calling function using call_user_func_array()');
@@ -7116,7 +7117,8 @@ class nusoap_parser extends nusoap_base
             // raw UTF-8 that, e.g., might not map to iso-8859-1
             // TODO: this can also be handled with xml_parser_set_option($this->parser, XML_OPTION_TARGET_ENCODING, "ISO-8859-1");
             if ($this->decode_utf8) {
-                $data = utf8_decode($data);
+                #$data = utf8_decode($data);
+                $data = mb_convert_encoding($data,'ISO-8859-1','UTF-8'); //php 8+
             }
         }
         $this->message[$pos]['cdata'] .= $data;
@@ -8481,7 +8483,7 @@ class nusoap_wsdlcache {
                 $this->debug("$wsdl ($filename) not in cache (2)");
             }
             $this->releaseMutex($filename);
-            return (!is_null($s)) ? unserialize($s) : null;
+            return (!is_null($s)) ? unserialize($s,['allowed_classes'=>false]) : null;
         } else {
             $this->debug("Unable to obtain mutex for $filename in get");
         }

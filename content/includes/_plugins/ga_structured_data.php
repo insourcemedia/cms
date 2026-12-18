@@ -263,7 +263,7 @@ if($gsData['products'] && $shopDetailPg){  ## PRODUCT PAGE - https://developers.
       $saleItem=$sRow['onSale']&&$sRow['salePrice']?1:0;
       if($sRow['invType']=='multiple'){
          $lowPrice=$highPrice=$saleItem?$sRow['salePrice']:$sRow['price']; #$lowPrice=$highPrice=$sRow['price'];
-         $itemOpts=unserialize($sRow['invArray']);
+         $itemOpts=unserialize($sRow['invArray'],['allowed_classes'=>false]);
          foreach($itemOpts as $t=>$itm){
             $itmP=$saleItem?$sRow['salePrice']:$sRow['price']; //relative item prices will follow sale price if item is on sale
             if($itm['price'] && $itm['dir']=='more'){$itmP+=floatval($itm['price']);}

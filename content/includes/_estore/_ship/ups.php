@@ -73,7 +73,7 @@ class UPS {
 		#error_log('RESPONSE: '.$ats);
 		#if($dest=='XAV'){error_log($ats);} // THIS LINE IS FOR DEBUG PURPOSES ONLY-IT WILL SHOW IN HTML COMMENTS  
 		#if($dest=='Rate'){file_put_contents($_SERVER['DOCUMENT_ROOT'].'/_uploads/tmp.txt',$res);}
-		curl_close($ch); //close curl resource, and free up system resources
+		#curl_close($ch); //close curl resource, and free up system resources
 		$xmlParser = new xmlparse(); //create an xml parser object
 		$array = $xmlParser->GetXMLTree($ats); //read response XML into an array
 		#$xmlParser->printa($array);exit;

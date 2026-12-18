@@ -40,7 +40,7 @@ class cURL {
 		curl_setopt($process, CURLOPT_RETURNTRANSFER, 1); 
 		curl_setopt($process, CURLOPT_FOLLOWLOCATION, 1); 
 		$return = curl_exec($process); 
-		curl_close($process); 
+		#curl_close($process); 
 		return $return; 
 	} 
 	
@@ -59,7 +59,7 @@ class cURL {
 		curl_setopt($process, CURLOPT_FOLLOWLOCATION, 1); 
 		curl_setopt($process, CURLOPT_POST, 1); 
 		$return = curl_exec($process); 
-		curl_close($process); 
+		#curl_close($process); 
 		return $return; 
 	} 
 	

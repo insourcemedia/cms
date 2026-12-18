@@ -4,7 +4,7 @@
  *
  * @package MCManager.includes
  * @author Moxiecode
- * @copyright Copyright © 2004-2007, Moxiecode Systems AB, All rights reserved.
+ * @copyright Copyright ï¿½ 2004-2007, Moxiecode Systems AB, All rights reserved.
  */
 
 class GoogleSpell extends SpellChecker {
@@ -82,7 +82,7 @@ class GoogleSpell extends SpellChecker {
 			curl_setopt($ch, CURLOPT_CUSTOMREQUEST, $header);
 			curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, FALSE);
 			$xml = curl_exec($ch);
-			curl_close($ch);
+			#curl_close($ch);
 		} else {
 			// Use raw sockets
 			$fp = fsockopen("ssl://" . $server, $port, $errno, $errstr, 30);

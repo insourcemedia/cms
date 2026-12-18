@@ -36,7 +36,7 @@
 					$altDbOpen=accessData('altTableDbCheck','connect','_form_data');
 					@$dRes=processDB('query',"SELECT `data` FROM `_form_data` WHERE `formID`='".$fID."' AND `draft`!='1' AND `data` LIKE '%s:2:\"tp\";s:13:\"Email Address\";%'");
 					while(@$dRow=processDB('assoc',$dRes)){
-						$data=unserialize($dRow['data']);
+						$data=unserialize($dRow['data'],['allowed_classes'=>false]);
 						$emFound=0;
 						foreach($data as $qa){ 
 							if(strpos($qa['tp'],'Email')!==false && $qa['a'][0] && $qa['a'][0]!='--'){

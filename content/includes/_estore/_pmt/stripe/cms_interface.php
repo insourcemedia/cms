@@ -117,7 +117,7 @@ switch($gwAction){
                         //ONLY send a transaction complete receipt, update the user accounts and/or reduce inventory IF the transaction is fully complete - and only do this ONCE
                         if($processRes[0]=='success' && $markAsComplete && !$alreadyComplete){
                            //if the system tracks inventory, update the inventory here - we do NOT track any inventory reduction failure here
-                           if($processRes[0]=='success'){/*$processRes=*/reduceInventory(unserialize($oRow['items']),'onsite',$processRes);}
+                           if($processRes[0]=='success'){/*$processRes=*/reduceInventory(unserialize($oRow['items'],['allowed_classes'=>false]),'onsite',$processRes);}
                            //if the system uses shop user accounts, update the user account here
                            if($processRes[0]=='success'){$processRes=updateTxnUserAcct($oRow['orderID'],'onsite',$processRes);}
                            //generate an email receipt for this order

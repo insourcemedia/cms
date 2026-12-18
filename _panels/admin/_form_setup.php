@@ -701,7 +701,7 @@ function deleteFormSubmissions($pID){ #error_log('delete form submissions for fo
 	if(accessData('formBuilderAllowUpload')){
 		$lRes=processDB('query',"SELECT * FROM `_form_data` WHERE `formID`='".$pID."'");
 		while($lRow=processDB('assoc',$lRes)){
-			$savedData=unserialize($lRow['data']);
+			$savedData=unserialize($lRow['data'],['allowed_classes'=>false]);
 			foreach($savedData as $fbID => $fb){
 				if(strpos($fb['tp'],'Upload')!==false && $fb['a'][0]){#error_log('filesearch for: '.$fb['a'][0]);
 					removeFiles('fileSearch',$fb['a'][0],$curPanel,1);
@@ -1189,7 +1189,7 @@ function recordsDisplay($getData){ $returnData='';
 		#onmouseover="imageSwap(\'enter\',\'previewBtn_'.$row['id'].'\');" onmouseout="imageSwap(\'leave\',\'previewBtn_'.$row['id'].'\');" /></a>';
 		#$returnData.=cellDisplay(array('data'=>$lnkData));
 		
-		#$returnData.=cellDisplay(array('data'=>count(unserialize($row["formInputs"])),'showNone'=>1));
+		#$returnData.=cellDisplay(array('data'=>count(unserialize($row["formInputs"],['allowed_classes'=>false])),'showNone'=>1));
 		//$returnData.=hasContentDisplay($row["pswdAccess"]);
 		$returnData.=cellDisplay(array('data'=>decryptData(accessData('encstr'),$row["pswdAccess"]),'showNone'=>1,'useGray'=>1,'class'=>'bodySmallBlue'));
 		

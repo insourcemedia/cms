@@ -18,11 +18,11 @@ if(accessData('estoreThumbsTemplate')){
 	//see if there is an alt tag value in the gallery data to use for the grid thumbnail
 	$thumbAlt="";
 	if(!$_SESSION['masterPrefs']['separateOverviewImg'] && !$_SESSION['masterPrefs']['singleImageOnly'] && $sRow['galleryData']){
-		$gallery=unserialize($sRow['galleryData']);
+		$gallery=unserialize($sRow['galleryData'],['allowed_classes'=>false]);
 		foreach($gallery as $item){$thumbAlt=$item['alt']?$item['alt']:""; break;} //ONLY check the first image for an alt tag (immedate break)
 	}
 	$thumbAlt=alphaNumOnly(($thumbAlt?$thumbAlt:$sRow['title']),0,0,1);
-	#$gallery=unserialize($sRow['galleryData']); $thumbImg="";
+	#$gallery=unserialize($sRow['galleryData'],['allowed_classes'=>false]); $thumbImg="";
 	#foreach($gallery as $item){if(@$item['image'] && file_exists($_SERVER['DOCUMENT_ROOT'].$item['image'])){$thumbImg=$item['image'];break;}}
 	#prepActionLink(0,('Store Item|'.$gridItemID.'|_estore_items'),"js") <- CODE TO CREATE DIRECT PAGE LINKS FOR ITEMS
 	
@@ -71,7 +71,7 @@ if(accessData('estoreThumbsTemplate')){
                      $outOfStockLevel=$_SESSION['masterPrefs']['inventoryHideGlobal']?intval($_SESSION['masterPrefs']['inventoryHideGlobal']):($sRow['inventoryHideLevel']?intval($sRow['inventoryHideLevel']):0);
                      $InventoryAvailable=0;
                      if($sRow['invType']=='multiple' && $sRow['invArray']){//check for at least one item option with sufficient inventory
-                        $itemOpts=unserialize($sRow['invArray']);
+                        $itemOpts=unserialize($sRow['invArray'],['allowed_classes'=>false]);
                         if(count($itemOpts)>0){ 
                            //if the $singleItmOpt variable was provided, this is a single sub option of a store item that is being shown individually
                            //NOTE that inventory availability for the single item opt will have been determined already by the enclosing script

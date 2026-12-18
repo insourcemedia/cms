@@ -57,16 +57,16 @@ switch($rt){
       if(!$rID){print 'Error: no order ID provided';exit;}
       $oRow=processDB("queryAssoc","SELECT * FROM `_estore_transactions` WHERE `id`='".$rID."' LIMIT 1");
       if(!$oRow['shipLabel']){ #error_log("generate new"); //generate a new label if needed
-         if(!$ship=unserialize($oRow['shipping'])){print 'Error: No shipping address available for this order';exit;}
+         if(!$ship=unserialize($oRow['shipping'],['allowed_classes'=>false])){print 'Error: No shipping address available for this order';exit;}
          $cCodes=selectLists('','countryCodes','','retarray',0); 
          $shipCountry=strlen($ship['country'])>2?array_search($ship['country'],$cCodes):$ship['country'];
-         $items=unserialize($oRow['items']); $weightLBS=0;
+         $items=unserialize($oRow['items'],['allowed_classes'=>false]); $weightLBS=0;
          foreach($items as $item){
             $weightLBS+=(floatval($item['weight'])?floatval($item['weight']):.1)*intval($item['qty']?$item['qty']:1); //force some weight value per item and at least a quantity of one
          }
          if($_SESSION['masterPrefs']['weightUnits']=='oz'){$weightLBS=$weightLBS/16;} //if system weight is ounces, convert the ounce value to pounds
          $weightKG=round($weightLBS/2.205,2); //convert pounds to kilograms - NOTE we do NOT include any admin specified extra weight here - only used for rating
-         $costs=unserialize($oRow['costs']);
+         $costs=unserialize($oRow['costs'],['allowed_classes'=>false]);
          $svc='DOM.RP';
          if(stripos($costs['shipSelect'],'Expedited')!==false){$svc='DOM.EP';}
          elseif(stripos($costs['shipSelect'],'Xpress')!==false){$svc='DOM.XP';}
@@ -167,7 +167,7 @@ function caCurlCall($rt,$service_url,$request,$header){
    if(curl_errno($curl)){echo 'Curl call failed, error: ' . curl_error($curl); exit;}
    #echo 'HTTP Response Status: ' . curl_getinfo($curl,CURLINFO_HTTP_CODE) . "\n";
    $contentType =  curl_getinfo($curl,CURLINFO_CONTENT_TYPE); 
-   curl_close($curl);
+   #curl_close($curl);
    if($request=='pdf'){
       if(strpos($contentType,'application/pdf')===false){print 'Error: PDF was not returned from the server';exit;}
       return $curl_response;

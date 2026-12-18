@@ -243,7 +243,7 @@ function recordsDisplay($getData){ $returnData='';
 		//setup discount values table
 		$dHTML="";
 		if($row['bulkArray']){
-			$bArray=unserialize($row['bulkArray']); 
+			$bArray=unserialize($row['bulkArray'],['allowed_classes'=>false]); 
 			foreach($bArray as $k => $v){
 				$dHTML.='<tr><td align="center">'.$v['qty'].'</td>'.
 				($_SESSION['masterPrefs']['bulkCostDiscounts']?'<td align="center">'.$v['pDisc'].'%</td>':'').

@@ -383,7 +383,7 @@ if(empty($_SESSION['userProfile']['noEdit'])/* && $tblHasRows*/){ //tblHasRows g
                                 <?php
                                 @$ftRes=processDB('query',"SELECT * FROM `_site_setup` WHERE `name`='footer_pages' LIMIT 1");
                                	@$ftRow=processDB('assoc',$ftRes);
-							   	@$ftPages=$ftRow['prefs']?unserialize($ftRow['prefs']):array();
+							   	@$ftPages=$ftRow['prefs']?unserialize($ftRow['prefs'],['allowed_classes'=>false]):array();
 							    @$rCt=count($ftPages);
                                 $newRow=1;
                                 $route='display';

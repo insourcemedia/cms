@@ -36,7 +36,7 @@ if(!empty($_POST['mfa'])){ //12-23-21 - MAS - process Multi-factor authenticatio
 	if(empty($_POST['uid']) || intval($_POST['uid'])<1){print 'error|No user ID provided';exit;}
 	if(empty($_POST['mcd'])){print 'error|No authentication code provided';exit;}
 	$uRow=processDB('queryAssoc',"SELECT * FROM `_users` WHERE `id`='".intval($_POST['uid'])."' LIMIT 1");
-	$mfaAccess=$uRow['mfaAccess']?unserialize($uRow['mfaAccess']):array(); //retrieve previously saved mfa access data, if any
+	$mfaAccess=$uRow['mfaAccess']?unserialize($uRow['mfaAccess'],['allowed_classes'=>false]):array(); //retrieve previously saved mfa access data, if any
 	$uIP=$_SERVER['REMOTE_ADDR'];
 	if(!array_key_exists($uIP,$mfaAccess)){print 'error|Authentication code not found';exit;}
 	if(decryptData(accessData('encstr'),$mfaAccess[$uIP]['pwd'])!=alphaNumOnly($_POST['mcd'])){print 'error|Authentication code is incorrect';exit;}			
@@ -138,7 +138,7 @@ function recordEdit($getData){ $returnData='';
 		<?php
 		//setup various user privileges
 		//first unserialize the current users privies so we can see which are already granted
-		$userPrivies=unserialize($row["privies"]);
+		$userPrivies=unserialize($row["privies"],['allowed_classes'=>false]);
 		foreach($_SESSION['panelGroups'] as $groupName=>$groupPanels){
 			if($groupName && count($_SESSION['panelGroups'][$groupName])>0){
 				print '<tr class="barBlueColor">
@@ -463,7 +463,7 @@ function recordsDisplay($getData){ $returnData='';
 			$returnData.=';background-color:#e3e3e3;border:1px solid rgb(150,150,150);
 			border-right:2px solid rgb(90,90,90);border-bottom:2px solid rgb(70,70,70);position:absolute;z-index:'.(($showRows*2)-($rowInc+$rowInc)).';">
 			<div class="tableHeader" style="height:20px;width:100%;" align="left">&nbsp;</div><div style="padding:14px;border-top:1px dashed rgb(150,150,150);" align="left">';	
-			$userPrivies=unserialize($row["privies"]);
+			$userPrivies=unserialize($row["privies"],['allowed_classes'=>false]);
 			foreach($_SESSION['panelGroups'] as $groupName=>$groupPanels){
 				if($groupName && count($_SESSION['panelGroups'][$groupName])>0){
 					$privList="";

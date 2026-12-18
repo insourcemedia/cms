@@ -87,7 +87,7 @@ switch($route){
 					$_SESSION[$curPanel.'_ttlCol']=$ttlCol; //save any alternate title column for processing above
                     //read in any current records
 					if($recordID && @$row[$dstCol] && $row[$dstCol]!='a:0:{}'){
-                        $gallery=unserialize($row[$dstCol]);
+                        $gallery=unserialize($row[$dstCol],['allowed_classes'=>false]);
                         $rCt=count($gallery);
                         $newRow=1;
                         $route='display';
@@ -208,7 +208,7 @@ switch($route){
 			#while($apRow=processDB('assoc',$apRes)){$GLOBALS['allPages']['_'.$apRow['id']]=$ttlCol&&$apRow[$ttlCol]?$apRow[$ttlCol]:($apRow['navTitle']?$apRow['navTitle']:$apRow['title']);}
 			while($apRow=processDB('assoc',$apRes)){$GLOBALS['allPages']['_'.$apRow['id']]=$ttlCol&&$apRow[$ttlCol]?$apRow[$ttlCol]:$apRow['title'];}
 		}
-		$tbPageHTML=""; $tbPages=$row[$dstCol]?unserialize($row[$dstCol]):array(); 
+		$tbPageHTML=""; $tbPages=$row[$dstCol]?unserialize($row[$dstCol],['allowed_classes'=>false]):array(); 
 		foreach($tbPages as $tbPage){#error_log($tbPage['recID']);
 			if($GLOBALS['allPages']['_'.$tbPage['recID']]){
 				$tbPageHTML.='<li style="padding:3px;"><a class="bodySmallHot" style="text-decoration:none;font-weight:normal;" target="_blank" href="'.prepActionLink($tbPage['recID'],'page','href').'">'.$GLOBALS['allPages']['_'.$tbPage['recID']].'</a></li>';

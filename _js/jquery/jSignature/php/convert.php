@@ -100,7 +100,7 @@ function jSignImageConvert($jsb30='',$ret='png',$maxW=1000,$maxH=400,$jCanvSize=
       $ifp=fopen($_SERVER['DOCUMENT_ROOT'].$tmpDir.$tmpPNG,"wb"); 
       imagepng($im,$_SERVER['DOCUMENT_ROOT'].$tmpDir.$tmpPNG);
       fclose($ifp);  
-      imagedestroy($im);
+      #imagedestroy($im);
       if(empty($bkgd)){
          $command = $cmdPath.'convert -scale '.$maxW.'x'.$maxH.' -quality 90 '.$_SERVER['DOCUMENT_ROOT'].$tmpDir.$tmpPNG.' '.$_SERVER['DOCUMENT_ROOT'].$tmpDir.$tmpRet;
          exec($command);

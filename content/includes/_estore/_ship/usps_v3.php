@@ -39,7 +39,7 @@ function uspsCurlCall($call="",$data=array()){
    curl_setopt($ch, CURLOPT_HEADER, 0);
    curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1); #error_log('uspsCurlCall, url: '.$url.', headers:');errorLogArray($headers);errorLogArray($data);
    $ret = curl_exec($ch); #error_log('ret: '.$ret);
-   curl_close($ch);
+   #curl_close($ch);
    $ret=json_decode($ret,1); #errorLogArray($ret); //include 1 parameter to return an assoc array rather than an object
    if(empty($ret)||!empty($ret['error'])){$ret=array('error'=>$ret['error']['message']??'Unable to retrieve requested information');} 
    return $ret;

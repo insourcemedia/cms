@@ -162,7 +162,7 @@ function recordEdit($getData){ $returnData='';
 			while($iRow=processDB('assoc',$iRes)){
 				//break out all item options as well
 				if($iRow['invType']=='multiple' && $iRow['invArray']){
-					$itemOpts=unserialize($iRow['invArray']);
+					$itemOpts=unserialize($iRow['invArray'],['allowed_classes'=>false]);
 					foreach($itemOpts as $t=>$i){$optList[$iRow['id'].'|'.$t]=($_SESSION['masterPrefs']['itemNums']?($i['itemNum']?$i['itemNum']:$iRow['itemNum']).' - ':'').$iRow['title'].($t?' : '.$t:'');}
 				}else{
 					$optList[$iRow['id'].'|']=($_SESSION['masterPrefs']['itemNums']?$iRow['itemNum'].' - ':'').$iRow['title'];
@@ -634,7 +634,7 @@ function recordsDisplay($getData){ $returnData='';
          }
          $cartTotals=0; $subTotals=0;
          while($ckRow=processDB('assoc',$ckRes)){
-            $txnCosts=unserialize($ckRow['costs']);
+            $txnCosts=unserialize($ckRow['costs'],['allowed_classes'=>false]);
             $cartTotals+=$txnCosts['cartTotal'];
             $subTotals+=$txnCosts['subTotal'];
          }

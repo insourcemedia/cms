@@ -34,7 +34,7 @@ function tableHeadSetup($headerList,$rowSpan=1,$bkgdColor='',$txtColor=''){
 function galleryDataDisp($galleryData,$showNone=0,$useGray=0,$noCaption=0,$altNone='',$custW=0,$custH=0){
 	global $curPanel; 
 	if($galleryData&&$galleryData!='a:0:{}'){
-		$gallery=unserialize($galleryData);
+		$gallery=unserialize($galleryData,['allowed_classes'=>false]);
 		foreach($gallery as $item){if($item['image']){$dispImg=$item['image'];if(!$_SESSION['sitePanels'][$curPanel]['lastImgThumb']){break;}}}
 		$args=array();
       if(!$noCaption){$args['caption']='1 of '.count($gallery);}
@@ -50,7 +50,7 @@ function assocCatsSetup($collapsable=1,$colName=""){
 	global $curPanel, $row; 
 	$itmTxt=""; if(!$colName){$colName='assocCats';}
 	if($row[$colName]){
-		$itemIDs=array(); $itemRecords=array(); $assocCats=unserialize($row[$colName]); 
+		$itemIDs=array(); $itemRecords=array(); $assocCats=unserialize($row[$colName],['allowed_classes'=>false]); 
 		foreach($assocCats as $k => $v){$itemIDs[]=$v['id'];}
 		$iRes=processDB('query',"SELECT * FROM `_categories` WHERE `id` IN ('".implode("','",$itemIDs)."')");
 		while($iRow=processDB('assoc',$iRes)){$itemRecords['_'.$iRow['id']]=$iRow;}
@@ -68,7 +68,7 @@ function assocSubCatGroupsSetup($collapsable=1,$colName=""){
 	global $curPanel, $row; 
 	$itmTxt=""; if(!$colName){$colName='assocSubCatGroups';}
 	if($row[$colName]){
-		$subcatKeys=array(); $subcatRecords=array(); $assocSubCats=unserialize($row[$colName]); 
+		$subcatKeys=array(); $subcatRecords=array(); $assocSubCats=unserialize($row[$colName],['allowed_classes'=>false]); 
 		foreach($assocSubCats as $k => $v){
 			if(!in_array($v['id'],$subcatKeys)){$subcatKeys[]=$v['id'];}
 		}
@@ -87,7 +87,7 @@ function estoreAssocItemsSetup($collapsable=1,$colName="",$hideDownloads=0,$noOp
 	global $curPanel, $row; 
 	$itmTxt=""; if(!$colName){$colName='estoreItems';}
 	if($row[$colName]){
-		$itemIDs=array(); $itemRecords=array(); $itemsList=array(); $estoreItems=unserialize($row[$colName]); 
+		$itemIDs=array(); $itemRecords=array(); $itemsList=array(); $estoreItems=unserialize($row[$colName],['allowed_classes'=>false]); 
 		foreach($estoreItems as $k => $v){$itemIDs[]=$v['id'];}
 		$iRes=processDB('query',"SELECT * FROM `_estore_items` WHERE `id` IN ('".implode("','",$itemIDs)."')");
 		while($iRow=processDB('assoc',$iRes)){$itemRecords['_'.$iRow['id']]=$iRow;}

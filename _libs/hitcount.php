@@ -24,7 +24,7 @@ if(processDB('rowCt',$result)==0){
 	$mCount=intval($row['mCount']);
 	$mCount++;
 	//update the dCount array
-	$dCount=unserialize($row['dCount']);
+	$dCount=unserialize($row['dCount'],['allowed_classes'=>false]);
 	$dCount[$curDay]+=1;
 	//now update the database
 	$result=processDB('query',"UPDATE `_hitcount` SET `mCount`='".$mCount."',`dCount`='".serialize($dCount)."' WHERE `month`='".$curMonth."' LIMIT 1");

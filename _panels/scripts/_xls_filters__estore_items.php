@@ -141,7 +141,7 @@ function customCellContent($curCol,$cData,$row,$inXtraRow=0){#error_log($curCol)
 			if($inXtraRow){$cData='SkipCell';}
 			else{
 				if($_SESSION['masterPrefs']['itemMultiOptionsNums'] && $row['invType']=='multiple' && $row['invArray']){
-					$cData=""; $invArray=unserialize($row['invArray']); $invInc=0;
+					$cData=""; $invArray=unserialize($row['invArray'],['allowed_classes'=>false]); $invInc=0;
 					foreach($invArray as $t => $i){ $invInc++;
 						#'rID','order','title','inventory','price','dir'
 						#$cData.=($cData?"<br />":"")/*.$i['title'].': '*/.$i[$curCol]/*.($i['price']?' <span style="color:#990000;">($'.$i['price'].' '.$i['dir'].')</span>':'')*/;
@@ -175,7 +175,7 @@ function customCellContent($curCol,$cData,$row,$inXtraRow=0){#error_log($curCol)
 		case 'inventoryHideLevel': $cData=intval($_SESSION['masterPrefs']['inventoryHideGlobal']?$_SESSION['masterPrefs']['inventoryHideGlobal']:$row['inventoryHideLevel']); break;
 		case 'invArray':
 			if($row['invType']=='multiple' && $row['invArray']){ 
-				$cData=""; $invArray=unserialize($row['invArray']); $invInc=0;
+				$cData=""; $invArray=unserialize($row['invArray'],['allowed_classes'=>false]); $invInc=0;
 				foreach($invArray as $t => $i){ $invInc++;
 					#'rID','order','title','inventory','price','dir'
 					#if(!$_SESSION['masterPrefs']['itemMultiOptionsNums']){
@@ -212,7 +212,7 @@ function customCellContent($curCol,$cData,$row,$inXtraRow=0){#error_log($curCol)
 			}else{
 				while(@$pRow=processDB('assoc',$pRes)){
 					//unserialize the purchases and see if the current product purchase date falls within the specified purchase date range - if provided
-					$prods=unserialize($pRow['purchases']);
+					$prods=unserialize($pRow['purchases'],['allowed_classes'=>false]);
 					foreach($prods as $curProd){
 						if($curProd['id']==$row['id'] && (!@$GLOBALS['purchaseDateStart'] || !@$GLOBALS['purchaseDateEnd'] || ($curProd['date']>=$GLOBALS['purchaseDateStart'] && $curProd['date']<=$GLOBALS['purchaseDateEnd']))){
 							$cCt++;
@@ -233,7 +233,7 @@ function customCellContent($curCol,$cData,$row,$inXtraRow=0){#error_log($curCol)
 				@$pRes=processDB('query',$qString);
 				while(@$pRow=processDB('assoc',$pRes)){
 					//now break out the products found in each purchase transaction
-					$prods=unserialize($pRow['items']);
+					$prods=unserialize($pRow['items'],['allowed_classes'=>false]);
 					$purchaseCt+=($prods['item'.$row['id']]['qty']?$prods['item'.$row['id']]['qty']:1); //always count at least ONE for the quantity
 					$GLOBALS['orderDetails'].=($GLOBALS['orderDetails']?"\n":"").date("n/j/y",$pRow['submitDate']).' - '.decryptData(accessData('encstr'),$pRow['eAdd']);
 				}
@@ -248,7 +248,7 @@ function customCellContent($curCol,$cData,$row,$inXtraRow=0){#error_log($curCol)
 				@$pRes=processDB('query',$qString);
 				while(@$pRow=processDB('assoc',$pRes)){
 					//now break out the products found in each purchase transaction
-					$prods=unserialize($pRow['purchases']);
+					$prods=unserialize($pRow['purchases'],['allowed_classes'=>false]);
 					foreach($prods as $curProd){
 						if($curProd['id']==$row['id']){
 							$purchaseCt+=1;

@@ -21,7 +21,7 @@ switch($curFilter["type"]){
 							if($curPanel=='_usracts'){$matchedIDs[]=$pRow['acctID'];}
 							if($curPanel=='_estore_items'){
 								//now break out the products found in each purchase transaction
-								$prods=unserialize($pRow['items']);
+								$prods=unserialize($pRow['items'],['allowed_classes'=>false]);
 								foreach($prods as $curProd){
 									if(!in_array($curProd['id'],$matchedIDs)){$matchedIDs[]=$curProd['id'];}
 								}
@@ -38,7 +38,7 @@ switch($curFilter["type"]){
 							if($curPanel=='_usracts'){$matchedIDs[]=$pRow['user_id'];}
 							if($curPanel=='_estore_items'){
 								//now break out the products found in each purchase transaction
-								$prods=unserialize($pRow['purchases']);
+								$prods=unserialize($pRow['purchases'],['allowed_classes'=>false]);
 								foreach($prods as $curProd){
 									if(!in_array($curProd['id'],$matchedIDs)){$matchedIDs[]=$curProd['id'];}
 								}

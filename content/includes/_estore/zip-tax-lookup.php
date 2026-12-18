@@ -34,7 +34,7 @@ if(!$zipCk){
 	$strSplit=$insourceAPI?'{':'<';
 	$ats = strstr($zipRes,$strSplit); //discard opening reply string information
 	#error_log($ats);
-	curl_close($ch); //close curl resource, and free up system resources
+	#curl_close($ch); //close curl resource, and free up system resources
 	if($insourceAPI){
 		$zipArray=json_decode($ats,1);
 		if(!$zipArray){$zipRet='Error|Sales Tax Lookup Error';}

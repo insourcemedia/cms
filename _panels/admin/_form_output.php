@@ -148,7 +148,7 @@ if($fusr){$tableHeaders['_name'][]='User Name';$tableHeaders['_eAdd'][]='User Em
 $fRow['separateOptCols']=$fsoc?1:0;
 #$fRow['separateOptCols']=1; //10-13-23 HBB - if any replication data exists, it will be grouped under each option column - will NOT have multiple sets of option columns for each rep group
 $pmtQtyInputs=array();
-$fInputs=unserialize($fRow['formInputs']); 
+$fInputs=unserialize($fRow['formInputs'],['allowed_classes'=>false]); 
 $fbInputsByID=array(); foreach($fInputs as $k => $v){$fbInputsByID['_'.$v['rID']]=$v;}
 $quizTotals=array();
 $sumTotals=array();
@@ -201,7 +201,7 @@ while($row=processDB('assoc',$res)){
 	if($sID){$xlsName.='-'.($row['name']?str_replace(' ','_',$row['name']):$row['id']);}
 	//unserialize this form submission's data - decrypt if needed
 	if(accessData('formBuilderEncryptAll') && $row['data']!='' && substr($row['data'],0,2)!='a:'){$row['data']=decryptData(accessData('encstr'),$row['data']);}
-	$row['data']=unserialize($row['data']); $reportData['_'.$row['id']]=$row;
+	$row['data']=unserialize($row['data'],['allowed_classes'=>false]); $reportData['_'.$row['id']]=$row;
 	foreach($row['data'] as $qk => $qa){ #error_log($qa['rID']); error_log(in_array($qa['rID'],$pmtQtyInputs));
       //10-13-23 - IF separateOptCols exists, then DO NOT display separate columns for replication groups here
       $origID=explode('_r',$qa['rID']); //used to check for match against payment quantity inputs
@@ -271,7 +271,7 @@ foreach($tableHeadersDv as $k => $v){#error_log($k);errorLogArray($v);
 
 //4-12-20 - if this is a survey and there are results groups to display, included in the spreadsheet for MAS surveys
 if($fRow['survey'] && $fRow['surveyGroups']){
-	$svGroups=unserialize($fRow['surveyGroups']); 
+	$svGroups=unserialize($fRow['surveyGroups'],['allowed_classes'=>false]); 
 	foreach($svGroups as $gp){
 		$surveyGroupHeaders['_sv_'.$gp['rID']][]=$gp['title'];
 		$totalCols++;

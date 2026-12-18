@@ -270,7 +270,7 @@ function recordsDisplay($getData){ $returnData='';
 		$returnData.=hasContentDisplay($row["description"]);
 		if($showImage){$returnData.=filePreviewDisplay($row["libimg_banner"],1);}
 		if($showIcon){$returnData.=filePreviewDisplay($row["myimg_icon"],1,array('maxW'=>'20','maxH'=>20,'format'=>'png'));}
-		$gallery=unserialize($row['galleryData']);
+		$gallery=unserialize($row['galleryData'],['allowed_classes'=>false]);
 		$returnData.=cellDisplay(array('data'=>count($gallery),'showNone'=>1,/*'class'=>'bodySmallBold',*/'useGray'=>1));
 		$returnData.=recordLinkDisplay(1,0); //direct access URL
 		if($showInStoreOpt){$returnData.=booleanToggleDisplay(array('DBcol'=>'storeShow','bkgd'=>1,'reverse'=>0));}

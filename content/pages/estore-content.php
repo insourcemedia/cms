@@ -223,7 +223,7 @@ elseif(file_exists($_SERVER['DOCUMENT_ROOT']."/content/pages/estore-content-cust
 						$showSaleCatPerOpt=$c=='sale' && $_SESSION['masterPrefs']['showSaleCatPerOpt'] && $_SESSION['masterPrefs']['itemMultiOptionsNums']?1:0;
 						if($showSaleCatPerOpt && $sRow['invArray'] && strpos($sRow['invArray'],'"saleCat";s:1:"1"')!==false){
 							$outOfStockLevel=$_SESSION['masterPrefs']['inventoryHideGlobal']?intval($_SESSION['masterPrefs']['inventoryHideGlobal']):($sRow['inventoryHideLevel']?intval($sRow['inventoryHideLevel']):0);
-							$itemOptsL1=unserialize($sRow['invArray']);
+							$itemOptsL1=unserialize($sRow['invArray'],['allowed_classes'=>false]);
 							if(count($itemOptsL1)>0){ $sRowOrig=$sRow;
 								foreach($itemOptsL1 as $tL1=>$iL1){
 									if($iL1['saleCat'] && (!$_SESSION['masterPrefs']['trackInventory'] || $iL1['inventory']>$outOfStockLevel)){

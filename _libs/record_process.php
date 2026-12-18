@@ -81,7 +81,7 @@ if($recordVals[0]!=1){ #error_log('in record_process, recProcessFail==1');
                   if(!empty($oldValue)){$logOldVal='[encrypted value]';}
                }
               if(substr($logNewVal,0,2)=='a:' && substr($logNewVal,-1,1)=='}'){ //12-4-25 Inspire - unserialize arrays to make data more legible 
-                  $prv=unserialize($logNewVal); $logNewVal=array(); $isList=array_is_list($prv);
+                  $prv=unserialize($logNewVal,['allowed_classes'=>false]); $logNewVal=array(); $isList=array_is_list($prv);
                   foreach($prv as $pk => $pv){if($pk=='_welcome'){continue;} $logNewVal[]=($isList?'':$pk.': ').$pv;}#(intval($pv)==1?'yes':'no');}
                   $logNewVal=!empty($logNewVal)?implode(", ",$logNewVal):'[no value]';
                }

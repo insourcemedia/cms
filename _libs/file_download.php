@@ -155,7 +155,7 @@ function downloadFile($src="",$dir=0,$zip=0,$srcList="",$altName="",$forceDownlo
 		if($tForce){$pItems['force']=array('id'=>$eID);}
 		else{
 			$tRow=processDB('queryAssoc',"SELECT `".$tCol."` FROM `".$tTbl."` WHERE `id`='".$tID."' LIMIT 1");
-			$pItems=$tRow[$tCol]?unserialize($tRow[$tCol]):array();
+			$pItems=$tRow[$tCol]?unserialize($tRow[$tCol],['allowed_classes'=>false]):array();
 		}
 		foreach($pItems as $k => $itmVals){
 			if($itmVals['id']==$eID){ //find specified file

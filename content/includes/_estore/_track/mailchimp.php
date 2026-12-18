@@ -181,7 +181,7 @@ function estoreDataTrackProcess($storeTrackRT,$arg=array()){ #error_log('estoreD
 					if(($_SESSION['masterPrefs']['separateOverviewImg']||$_SESSION['masterPrefs']['singleImageOnly'])&&$row['myimg_main']){
 						$row['prodImgLink']=siteHostURL().$row['myimg_main'];
 					}elseif(!$_SESSION['masterPrefs']['singleImageOnly']){
-						$gallery=unserialize($row['galleryData']);
+						$gallery=unserialize($row['galleryData'],['allowed_classes'=>false]);
 						foreach($gallery as $item){if(@$item['image']){$row['prodImgLink']=siteHostURL().$item['image'];break;}}
 					}
 					
@@ -212,7 +212,7 @@ function estoreDataTrackProcess($storeTrackRT,$arg=array()){ #error_log('estoreD
 					
 					//process product variant options, and keep track of current variants to compare against existing remote variants
 					if($_SESSION['masterPrefs']['itemMultiOptionsNums'] && $row['invType']=='multiple' && $row['invArray']){
-						$itemOpts=unserialize($row['invArray']);
+						$itemOpts=unserialize($row['invArray'],['allowed_classes'=>false]);
 					}else{
 						$itemOpts=array('sglOptProd'=>array('rID'=>$row['id'],'itemNum'=>$row['itemNum'],'itemUPC'=>'','title'=>$titleNoBr,'inventory'=>$row['inventory'],'price'=>0,'dir'=>''));		
 					}
@@ -349,7 +349,7 @@ function estoreDataTrackProcess($storeTrackRT,$arg=array()){ #error_log('estoreD
 					if(processDB('rowCt',$custRes)>0){
 						$custRow=processDB('assoc',$custRes);
 						if($custRow['cart']){
-							$_SESSION['cart']=unserialize($custRow['cart']);
+							$_SESSION['cart']=unserialize($custRow['cart'],['allowed_classes'=>false]);
 							$_SESSION['cart']['cartSessID']=createID(40); //create a new cart session ID - some saved carts seem to be missing this value, and probably good to reset anyway for a new session
 						}
 					}
@@ -453,7 +453,8 @@ function estoreDataTrackProcess($storeTrackRT,$arg=array()){ #error_log('estoreD
                if(empty($cartLines)){return;} //if the cart only contains a membership, do not report the cart to MailChimp
 					//update or create mailchimp remote cart
 					if(!$_SESSION['mchimp']['mcCartID']){ #error_log('create new mailchimp cart'); //no cart yet, so set it up here
-						$mcCartID=md5(time().'.'.microtime()); //generate a random ID for this cart
+						#$mcCartID=md5(time().'.'.microtime()); //generate a random ID for this cart
+                  $mcCartID=bin2hex(random_bytes(16)); //php 8+ 12-18-26
 						$cartVals=array(
 							"id" => $mcCartID,
 							"customer" => ['id'=>$_SESSION['mchimp']['mcUserID']],

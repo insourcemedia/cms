@@ -171,10 +171,10 @@ function recordEdit($getData){ $returnData='';
         </td>
 		</tr>
 		<?php }*/
-		$shipData=$row['shipping']?unserialize($row['shipping']):array(); //unpack the shipping data
-		$billData=$row['billing']?unserialize($row['billing']):array(); //unpack the billing data
-		$items=$row['items']?unserialize($row['items']):array(); //unpack the item data
-		$costs=$row['costs']?unserialize($row['costs']):array(); //unpack the costs data
+		$shipData=$row['shipping']?unserialize($row['shipping'],['allowed_classes'=>false]):array(); //unpack the shipping data
+		$billData=$row['billing']?unserialize($row['billing'],['allowed_classes'=>false]):array(); //unpack the billing data
+		$items=$row['items']?unserialize($row['items'],['allowed_classes'=>false]):array(); //unpack the item data
+		$costs=$row['costs']?unserialize($row['costs'],['allowed_classes'=>false]):array(); //unpack the costs data
 		$pmtPrefix=$row['pmtType']?ucfirst($row['pmtType']):(!accessData('estoreActive')&&accessData('eDonationsActive')?'Donation':'Order'); //payment type prefix for use below
 		if($_SESSION['sitePanels']['_estore_transactions']['altTitle'.$pmtPrefix]){$pmtPrefix=$_SESSION['sitePanels']['_estore_transactions']['altTitle'.$pmtPrefix];} //custom payment type title
 		
@@ -689,7 +689,7 @@ function recordEdit($getData){ $returnData='';
 				//get existing pmt array from user account
 				$uRes2=processDB('query',"SELECT `id`,`apmt` FROM `_usracts` WHERE `id`='".$GLOBALS['acctID']."' LIMIT 1");
 				$uRow2=processDB('assoc',$uRes2);
-				$apmt=$uRow2['apmt']?unserialize(decryptData(accessData('encstr'),$uRow2['apmt'])):array();
+				$apmt=$uRow2['apmt']?unserialize(decryptData(accessData('encstr'),$uRow2['apmt']),['allowed_classes'=>false]):array();
 				//now update requested payment type
 				switch($pMtd){
 					case 'cc': $updateVals=array('ccName','ccType','ccNum','ccExpM','ccExpY'); break;
@@ -1081,9 +1081,9 @@ function recordsDisplay($getData){ $returnData='';
 		$deadTxn=strpos('sale auth pending echeck nocharge refunded',$row["pmtStatus"])===false?1:0;
 		$refundTxn=$row["pmtStatus"]=='refunded'?1:0;
 		
-		@$bData=unserialize($row['billing']); //unpack the billing data for possible use below
-		@$sData=unserialize($row['shipping']); //unpack the shipping data for possible use below
-		$costs=unserialize($row['costs']);
+		@$bData=unserialize($row['billing'],['allowed_classes'=>false]); //unpack the billing data for possible use below
+		@$sData=unserialize($row['shipping'],['allowed_classes'=>false]); //unpack the shipping data for possible use below
+		$costs=unserialize($row['costs'],['allowed_classes'=>false]);
 		
 		## process link ##
 		if(accessData('txnShowProcessLink')){
@@ -1204,7 +1204,7 @@ function recordsDisplay($getData){ $returnData='';
 		
 		## ordered items ##
 		if(accessData('txnShowItemsInline')){
-			$itmTxt=""; $items=$row['items']?unserialize($row['items']):array(); //unpack the item data
+			$itmTxt=""; $items=$row['items']?unserialize($row['items'],['allowed_classes'=>false]):array(); //unpack the item data
 			foreach($items as $item){
 				$itmTxt.='<ul style="margin:0 0 0 8px;padding:0 0 0 8px;"><li>'.$item['title'].($item['itmOpt']&&!empty($item['optsTitle'])?' &#x203a; '.$item['optsTitle'].': '.$item['itmOpt']:'').($item['qty']?' ('.$item['qty'].')':'').'</li></ul>';
 			}
@@ -1245,7 +1245,7 @@ function recordsDisplay($getData){ $returnData='';
 			if($row['pmtDetails']){ $pShow="";
 				if($maPswd || strpos($row['pmtDetails'],'|enc')===false){
 					//unpack and display payment details if available
-					$pmtDetails=unserialize($row['pmtDetails']);
+					$pmtDetails=unserialize($row['pmtDetails'],['allowed_classes'=>false]);
 					foreach($pmtDetails as $pmtTitle=>$pmtData){
 						$pmtTitle=explode('|',$pmtTitle);
 						$pmtDisp=$pmtTitle[1]=='enc'?sslDecode($pmtData,$maPswd):($pmtTitle[1]=='sym'?decryptData(accessData('encstr'),$pmtData):$pmtData);

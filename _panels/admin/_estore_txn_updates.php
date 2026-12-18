@@ -153,7 +153,7 @@ function recordsDisplay($getData){ $returnData='';
 		$updateStr="";
 		if($row['update']){
 			//unpack and display payment details if available
-			$update=unserialize($row['update']);
+			$update=unserialize($row['update'],['allowed_classes'=>false]);
 			$maPswd=$_SESSION['maPswd']?decryptData(accessData('encstr'),$_SESSION['maPswd']):'';
 			foreach($update as $k=>$v){
 				$k=explode('|',$k);

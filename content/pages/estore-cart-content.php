@@ -9,7 +9,7 @@ if($cartContentSetup){
 	require_once($_SERVER['DOCUMENT_ROOT']."/_libs/_libs_inc.php");
 	//clean possible sent variables (but DONT escape)
 	$varList=array('itmID','itmQty','itmAct','itmOpt','itmList','itmNote','itmCatID','itmOptReset','pCode','cCode','ajaxUpdate','newFreq','sessionUpdate');/*,'itmAddlOpt','itmAddlOptTitle'*/
-	$varSrc=$_REQUEST['btm']?unserialize(base64_decode($_REQUEST['btm'])):$_REQUEST;
+	$varSrc=$_REQUEST['btm']?unserialize(base64_decode($_REQUEST['btm']),['allowed_classes'=>false]):$_REQUEST;
    foreach($varList as $curItem){@$$curItem=checkSlashes($varSrc[$curItem],0,0,0,0,1);/*error_log($curItem.': '.$$curItem);*/}
 }
 
@@ -166,7 +166,7 @@ if(count($_SESSION['cart']['items'])>0 || $pCode){ //1-17-25 - allow processing 
                   $pcRow=processDB('assoc',$pcRes); #error_log('item key: '.$itmKey.' uses bulk discount code: '.$pcRow['code']);
                   $dID='d'.$pcRow['id']; //setup an array ID shortcut variable
                   if(!$_SESSION['cart']['bulkDiscount']['c'][$dID]){ //if an entry for this bulk discount does not yet exist in the cart, create it here
-                     $_SESSION['cart']['bulkDiscount']['c'][$dID]=array('id'=>$pcRows['id'],'bulkArray'=>unserialize($pcRow['bulkArray']),'items'=>array(),'qty'=>0,'calcTotal'=>0,'taxableCalcTotal'=>0,'percent'=>0,'value'=>0);
+                     $_SESSION['cart']['bulkDiscount']['c'][$dID]=array('id'=>$pcRows['id'],'bulkArray'=>unserialize($pcRow['bulkArray'],['allowed_classes'=>false]),'items'=>array(),'qty'=>0,'calcTotal'=>0,'taxableCalcTotal'=>0,'percent'=>0,'value'=>0);
                   }
                   //now update the current discount data array with the current item data
                   $_SESSION['cart']['bulkDiscount']['c'][$dID]['items'][]=$itmKey;
@@ -334,7 +334,7 @@ if(count($_SESSION['cart']['items'])>0 || $pCode){ //1-17-25 - allow processing 
                $_SESSION['cart']['promoCode']=array('code'=>$pCode,'minPurchase'=>$pcRow['minPurchase'],'maxValue'=>$pcRow['maxValue'],'type'=>$pcRow['type'],'pType'=>$pcRow['pType'],'amount'=>floatval($pcRow['amount']),'membersOnly'=>intval($pcRow['membersOnly']),
                'calcTotal'=>0,'taxableCalcTotal'=>0,'value'=>0,'usage'=>$pcRow['usage'],'freeItemOffers'=>$pcRow['freeItems'],'freeItems'=>'','notes'=>$pcRow['notes'],'showNotes'=>$pcRow['showNotes'],'trialDays'=>$pcRow['trialDays'],
                'shipping'=>$pcRow['shipping'],'useFreeShip'=>/*!$_SESSION['cart']['noFreeShip']&&$pcRow['shipping']?1:*/0,'regPriceOnly'=>intval($pcRow['regPriceOnly']),'alwaysUsable'=>$pcRow['alwaysUsable'],
-               'estoreItems'=>$pcRow['estoreItems']?unserialize($pcRow['estoreItems']):array(),'assocCats'=>$pcRow['assocCats']?unserialize($pcRow['assocCats']):array(),'assocSubCatGroups'=>$pcRow['assocSubCatGroups']?unserialize($pcRow['assocSubCatGroups']):array()
+               'estoreItems'=>$pcRow['estoreItems']?unserialize($pcRow['estoreItems'],['allowed_classes'=>false]):array(),'assocCats'=>$pcRow['assocCats']?unserialize($pcRow['assocCats'],['allowed_classes'=>false]):array(),'assocSubCatGroups'=>$pcRow['assocSubCatGroups']?unserialize($pcRow['assocSubCatGroups'],['allowed_classes'=>false]):array()
                /*,'taxableAmt'=>floatval($pcRow['taxableAmt'])*/);
             }
          }
@@ -364,7 +364,7 @@ if(count($_SESSION['cart']['items'])>0 || $pCode){ //1-17-25 - allow processing 
                   $_SESSION['cart']['autoPromo']=array('code'=>$pcRow['code'],'minPurchase'=>$pcRow['minPurchase'],'maxValue'=>$pcRow['maxValue'],'type'=>$pcRow['type'],'pType'=>$pcRow['pType'],'amount'=>floatval($pcRow['amount']),'membersOnly'=>intval($pcRow['membersOnly']),
                   'calcTotal'=>0,'taxableCalcTotal'=>0,'value'=>0,'usage'=>$pcRow['usage'],'freeItemOffers'=>$pcRow['freeItems'],'freeItems'=>'','notes'=>$pcRow['notes'],'showNotes'=>$pcRow['showNotes'],'trialDays'=>$pcRow['trialDays'],
                   'shipping'=>$pcRow['shipping'],'useFreeShip'=>/*!$_SESSION['cart']['noFreeShip']&&$pcRow['shipping']?1:*/0,'regPriceOnly'=>intval($pcRow['regPriceOnly']),'alwaysUsable'=>$pcRow['alwaysUsable'],
-                  'estoreItems'=>$pcRow['estoreItems']?unserialize($pcRow['estoreItems']):array(),'assocCats'=>$pcRow['assocCats']?unserialize($pcRow['assocCats']):array()/*,'taxableAmt'=>floatval($pcRow['taxableAmt'])*/);
+                  'estoreItems'=>$pcRow['estoreItems']?unserialize($pcRow['estoreItems'],['allowed_classes'=>false]):array(),'assocCats'=>$pcRow['assocCats']?unserialize($pcRow['assocCats'],['allowed_classes'=>false]):array()/*,'taxableAmt'=>floatval($pcRow['taxableAmt'])*/);
                   checkPromoValue('autoPromo'); //check for auto promo value
                   //if the current auto promo was able to generate some value, exit the auto promo seach here, otherwise clear the autoPromo cart array so no values are picked up or recorded below (ie, free shipping calc)
                   if($_SESSION['cart']['autoPromo']['value']>0||$_SESSION['cart']['autoPromo']['freeItems']||$_SESSION['cart']['autoPromo']['useFreeShip']){break;}else{$_SESSION['cart']['autoPromo']=array();} 

@@ -70,7 +70,7 @@ switch($route){
                         $newRow=1;
                         $route='display';
                         $rLn=0;
-                        $invOpts=$row[$optCol]?unserialize($row[$optCol]):array();
+                        $invOpts=$row[$optCol]?unserialize($row[$optCol],['allowed_classes'=>false]):array();
                         $rCt=count($invOpts);
                         foreach($invOpts as $item){
                         #$ckRes=processDB('query',"SELECT * FROM `records_volunteering` WHERE `records_id`='".$recordID."' ORDER BY `date` DESC");
@@ -176,7 +176,7 @@ switch($route){
    case 'panel': //used for control panel display
    case 'panelDisplay':
        $optAltNone=$optAltNone?$optAltNone:'';
-     $cLinksHTML=""; $cLinks=$row[$optCol]?unserialize($row[$optCol]):array(); 
+     $cLinksHTML=""; $cLinks=$row[$optCol]?unserialize($row[$optCol],['allowed_classes'=>false]):array(); 
      foreach($cLinks as $cLink){
         $cLinksHTML.='<li style="padding:3px;"><a class="bodySmallHot" style="text-decoration:none;font-weight:normal;" target="_blank" href="'.$cLink['link'].'">'.$cLink['title'].'</a></li>';
      }

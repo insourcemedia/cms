@@ -44,7 +44,7 @@ switch($route){
 		if(@$recordID){
 			@$dRes=processDB('query',"SELECT `".$optCol."` FROM `".$curPanel."` WHERE `id`='".$recordID."' LIMIT 1");
 			@$dRow=processDB('assoc',$dRes);
-			$optData=@$dRow[$optCol]?unserialize($dRow[$optCol]):array();
+			$optData=@$dRow[$optCol]?unserialize($dRow[$optCol],['allowed_classes'=>false]):array();
 			foreach($optData as $item){ //only add images & thumbs to the deletion list IF they are NOT coming from the shared images folder
 				//if(@$item['thumb'] && strpos($item['thumb'],'_image_uploads')==false){$rmImages[$item['thumb']]=1;}
 				if(@$item['image'] && strpos($item['image'],'_image_uploads')==false){$rmImages[$item['image']]=1;}
@@ -117,7 +117,7 @@ switch($route){
                     <?php
                     if($recordID){
                         $rLn=0;
-                        $invOpts=$row[$optCol]?unserialize($row[$optCol]):array();
+                        $invOpts=$row[$optCol]?unserialize($row[$optCol],['allowed_classes'=>false]):array();
                         $rCt=count($invOpts);
                         foreach($invOpts as $item){
                             $rLn++;
@@ -306,7 +306,7 @@ switch($route){
 	case 'panelDisplay':
 		$optHTML="";
 		if($row[$optCol]){
-			$optData=unserialize($row[$optCol]);
+			$optData=unserialize($row[$optCol],['allowed_classes'=>false]);
 			foreach($optData as $optItem){if($optItem['action']){
 				$optHTML.='<li style="margin-bottom:8px;">'.actionDisplay(array('data'=>$optItem['action'],'retTxtOnly'=>1)).'</li>';
 			}}

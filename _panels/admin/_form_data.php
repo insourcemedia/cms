@@ -278,7 +278,7 @@ function recordsDisplay($getData){ $returnData='';
 		//uploads
 		if(accessData('formBuilderAllowUpload')){ //check for any uploaded files associated with this submission.  If has any, show title and link in a collapsable div
 			if(accessData('formBuilderEncryptAll') && $row['data']!='' && substr($row['data'],0,2)!='a:'){$row['data']=decryptData(accessData('encstr'),$row['data'],0,($fbData[$row['formID'].'_']['encryptCipher']??""));}
-			$savedData=unserialize($row['data']); $uploadData=""; $allUploads=array(); $uploadPfx="";
+			$savedData=unserialize($row['data'],['allowed_classes'=>false]); $uploadData=""; $allUploads=array(); $uploadPfx="";
 			//create an array of answer data based NOT on the current form ordering ($fbID) BUT rather on the individual input rID so we're sure to match data with inputs
 			foreach($savedData as $fbID => $fb){
 				if(strpos($fb['tp'],'Upload')!==false && $fb['a'][0]){

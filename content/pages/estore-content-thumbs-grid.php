@@ -11,7 +11,7 @@ if($_SESSION['masterPrefs']['trackInventory']&&$_SESSION['masterPrefs']['showSol
 	$outOfStockLevel=$_SESSION['masterPrefs']['inventoryHideGlobal']?intval($_SESSION['masterPrefs']['inventoryHideGlobal']):($sRow['inventoryHideLevel']?intval($sRow['inventoryHideLevel']):0);
 	$InventoryAvailable=0;
 	if($sRow['invType']=='multiple' && $sRow['invArray']){//check for at least one item option with sufficient inventory
-		$itemOpts=unserialize($sRow['invArray']);
+		$itemOpts=unserialize($sRow['invArray'],['allowed_classes'=>false]);
 		if(count($itemOpts)>0){ 
 			//if the $singleItmOpt variable was provided, this is a single sub option of a store item that is being shown individually
 			//NOTE that inventory availability for the single item opt will have been determined already by the enclosing script
@@ -32,7 +32,7 @@ $salePrice=!$_SESSION['masterPrefs']['wholeDollarOnly']?number_format($sRow['sal
 //check for a price range based on selectable item variants
 if($sRow['showPriceRange'] && $sRow['invType']=='multiple'){
 	$lowPrice=$highPrice=$saleItem?$salePrice:$price; 
-	$invItems=unserialize($sRow['invArray']);
+	$invItems=unserialize($sRow['invArray'],['allowed_classes'=>false]);
 	foreach($invItems as $itm){
 	  $itmP=$saleItem?$salePrice:$price; //relative item prices will follow sale price if item is on sale
 	  if($itm['price'] && $itm['dir']=='more'){$itmP+=floatval($itm['price']);}
@@ -64,7 +64,7 @@ $imgData=imageOutput(array('src'=>$thumbImg,'output'=>'array','outputFolder'=>'g
 //see if there is an alt tag value in the gallery data to use for the grid thumbnail
 $thumbAlt="";
 if(!$_SESSION['masterPrefs']['separateOverviewImg'] && !$_SESSION['masterPrefs']['singleImageOnly'] && $sRow['galleryData']){
-	$gallery=unserialize($sRow['galleryData']);
+	$gallery=unserialize($sRow['galleryData'],['allowed_classes'=>false]);
 	foreach($gallery as $item){$thumbAlt=$item['alt']?$item['alt']:""; break;} //ONLY check the first image for an alt tag (immedate break)
 }
 $thumbAlt=alphaNumOnly(($thumbAlt?$thumbAlt:$sRow['title']),"\-",0,1);

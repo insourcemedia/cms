@@ -120,7 +120,7 @@ if(!$presetCatDispCk){ //skip admin category selection if only running presetCat
 		$pfx.=" AND _estore_items.subcat_".$scGroupCol."='".$cCk."'";
 	}
 	if($scType=='Collection'){
-		$itmData=unserialize($scRow['galleryData']); $itmIDs=array();
+		$itmData=unserialize($scRow['galleryData'],['allowed_classes'=>false]); $itmIDs=array();
 		foreach($itmData as $item => $data){$itmIDs[]=$data['recID'];}
 		$itmIDs=array_unique($itmIDs); //keep the ID ordering specified in the collection
 		$pfx.=" AND _estore_items.id IN (".implode(',',$itmIDs).") ".$inv." ORDER BY FIELD(_estore_items.id,".implode(',',$itmIDs).")"; 
@@ -134,8 +134,8 @@ if(!$presetCatDispCk){ //skip admin category selection if only running presetCat
 			$pfx.=" AND _estore_items.id='123123123'"; //KILL this page if a matching promo page group cannot be found by requesting a single non-existant product ID
 		}else{
 			$pmRow=$GLOBALS["estorePrefs"]['storewidePromos']['_'.$c]; $catQ=array(); $sCatQ=array();
-			$assocCats=$pmRow['assocCats'] && $pmRow['assocCats']!='a:0:{}'?unserialize($pmRow['assocCats']):array();
-			$assocSubCatGroups=$pmRow['assocSubCatGroups'] && $pmRow['assocSubCatGroups']!='a:0:{}'?unserialize($pmRow['assocSubCatGroups']):array(); 
+			$assocCats=$pmRow['assocCats'] && $pmRow['assocCats']!='a:0:{}'?unserialize($pmRow['assocCats'],['allowed_classes'=>false]):array();
+			$assocSubCatGroups=$pmRow['assocSubCatGroups'] && $pmRow['assocSubCatGroups']!='a:0:{}'?unserialize($pmRow['assocSubCatGroups'],['allowed_classes'=>false]):array(); 
 			//add any category restrictions
 			foreach($assocCats as $pCat){$catQ[]="_estore_items.category='".$pCat['id']."'";}
 			if(count($catQ)>0){$pfx.=" AND (".implode(' OR ',$catQ).")";}
@@ -160,8 +160,8 @@ if($c=='sale'){
 		foreach($_SESSION['masterPrefs']['storewidePromos'] as $pmRow){
 			if($pmRow['amount']>0){ //only include storewide promos with a discount amount set
 				$pmQry=""; $catQ=array(); $sCatQ=array();
-				$assocCats=$pmRow['assocCats'] && $pmRow['assocCats']!='a:0:{}'?unserialize($pmRow['assocCats']):array();
-				$assocSubCatGroups=$pmRow['assocSubCatGroups'] && $pmRow['assocSubCatGroups']!='a:0:{}'?unserialize($pmRow['assocSubCatGroups']):array(); 
+				$assocCats=$pmRow['assocCats'] && $pmRow['assocCats']!='a:0:{}'?unserialize($pmRow['assocCats'],['allowed_classes'=>false]):array();
+				$assocSubCatGroups=$pmRow['assocSubCatGroups'] && $pmRow['assocSubCatGroups']!='a:0:{}'?unserialize($pmRow['assocSubCatGroups'],['allowed_classes'=>false]):array(); 
 				//add any category restrictions
 				foreach($assocCats as $pCat){$catQ[]="_estore_items.category='".$pCat['id']."'";}
 				if(count($catQ)>0){$pmQry.="(".implode(' OR ',$catQ).")";}

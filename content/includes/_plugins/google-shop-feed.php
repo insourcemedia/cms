@@ -81,7 +81,7 @@ while($row=processDB('assoc',$res)){
 	if(($_SESSION['masterPrefs']['separateOverviewImg']||$_SESSION['masterPrefs']['singleImageOnly'])&&$row['myimg_main']){
 		$row['prodImgLink']=siteHostURL().$row['myimg_main'];
 	}elseif(!$_SESSION['masterPrefs']['singleImageOnly']){
-		$gallery=unserialize($row['galleryData']);
+		$gallery=unserialize($row['galleryData'],['allowed_classes'=>false]);
 		foreach($gallery as $item){
          if(!empty($item['image'])){
             if(empty($row['prodImgLink'])){$row['prodImgLink']=siteHostURL().$item['image'];}
@@ -192,7 +192,7 @@ while($row=processDB('assoc',$res)){
 	'<g:age_group>'.$gProdAge.'</g:age_group>');
 	//if there are multiple options for this item, setup each option here as a distinct XML node
 	if($_SESSION['masterPrefs']['itemMultiOptionsNums'] && $row['invType']=='multiple' && $row['invArray']){
-		$itemOpts=unserialize($row['invArray']);
+		$itemOpts=unserialize($row['invArray'],['allowed_classes'=>false]);
 		$itemOptsTotal=count($itemOpts); $itemOptsCt=0;
 		foreach($itemOpts as $t=>$i){
 			$itmOK=1; $itmReq=""; $itemOptsCt++;

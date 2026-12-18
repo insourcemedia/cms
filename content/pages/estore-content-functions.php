@@ -85,9 +85,9 @@ function checkPromoOptions($updateMasterPrefs=0){#error_log('checkPromoOptions')
          while($pmRow=processDB('assoc',$pmRes)){#errorLogArray($pmRow);
             $GLOBALS["estorePrefs"]['storewidePromos']['_'.$pmRow['id']]=$pmRow; //save all current storewide promo data for possible use in general sale page and promo page setup - REGARDLESS of amount
             $catPromos=$GLOBALS["estorePrefs"]['promosCatSpecific'] && $GLOBALS["estorePrefs"]['shopCategorized']?1:0;
-            $assocCats=$pmRow['assocCats'] && $pmRow['assocCats']!='a:0:{}'?unserialize($pmRow['assocCats']):array();
-            $assocSubCatGroups=/*$GLOBALS['estorePrefs']['shopSubCatGroups'] && */$pmRow['assocSubCatGroups'] && $pmRow['assocSubCatGroups']!='a:0:{}'?unserialize($pmRow['assocSubCatGroups']):array();
-            $assocItems=$pmRow['estoreItems'] && $pmRow['estoreItems']!='a:0:{}'?unserialize($pmRow['estoreItems']):array();
+            $assocCats=$pmRow['assocCats'] && $pmRow['assocCats']!='a:0:{}'?unserialize($pmRow['assocCats'],['allowed_classes'=>false]):array();
+            $assocSubCatGroups=/*$GLOBALS['estorePrefs']['shopSubCatGroups'] && */$pmRow['assocSubCatGroups'] && $pmRow['assocSubCatGroups']!='a:0:{}'?unserialize($pmRow['assocSubCatGroups'],['allowed_classes'=>false]):array();
+            $assocItems=$pmRow['estoreItems'] && $pmRow['estoreItems']!='a:0:{}'?unserialize($pmRow['estoreItems'],['allowed_classes'=>false]):array();
             if($pmRow['amount']){ //continue if some promo amount was entered
                //use the first result that has no category or product restrictions as the all store sale value
                if(empty($GLOBALS["estorePrefs"]['allSalePerc']) && !$assocCats && !$assocSubCatGroups && !$assocItems){
@@ -368,7 +368,7 @@ function updateItem($itmKey,$itmID,$updateVals,$forceReload=0,$cCart='cart'){ #e
 		}else{ 
 			## THIS SECTION SHOULD ROUGHLY MATCH THE _ESTORE_TXN_PURCHASES.PHP UPDATEITEM() SCRIPT - MERGE AT SOME POINT ##
 			//add other item data from the items database
-			$itemOpts=$updateVals['itmOpt']&&$iRow['invArray']?unserialize($iRow['invArray']):0;
+			$itemOpts=$updateVals['itmOpt']&&$iRow['invArray']?unserialize($iRow['invArray'],['allowed_classes'=>false]):0;
 			$addCols=array('itemNum','itemType','invType','title','description','myimg_main','price','onSale','salePrice','inventory','qtyFixed','weight','itmNote','noteTitle','noPhysical','autoReorder',#'inventoryHideLevel',
 			'noShip','noShipAlaskaHawaii','noShipCanada','noShipGlobal','noFreeShip','freeShip','pickupOnly','noSalesTax','noPromo','noBulk','backorderedUntil','memAcctReq','userAcctReq','altShipItem','nonFreeStream','noMemDiscount','autoDiscounted','streamAccessDays','hasStream','hasFiles','memTrial');
          if($_SESSION['masterPrefs']['canadaSeparateInventory']){$addCols[]='invCanada';}
@@ -397,7 +397,7 @@ function updateItem($itmKey,$itmID,$updateVals,$forceReload=0,$cCart='cart'){ #e
 					if($col=='qtyFixed' && ($_SESSION['masterPrefs']['qtyFixed']||($iRow['itemType']!='physical'&&$iRow['itemType']!='donation'&&($iRow['itemType']!='multi_type'||$iRow['noPhysical'])))){$iRow[$col]=1;} //force fixed quantity if globally specified OR this is not a physical item
 					if($col=='myimg_main'){
                   if(accessData('estoreSelectOnly') && $updateVals['itmOpt']){ //JSD - white label site, the itmOpt value is a specific thumbnail selection
-                     $gallery=unserialize($iRow['galleryData']);
+                     $gallery=unserialize($iRow['galleryData'],['allowed_classes'=>false]);
                      $iRow['myimg_main']=$gallery[$updateVals['itmOpt'].'_']['image'];
                      $_SESSION['cart']['items'][$itmKey]['optsTitle']='Design';
                   }elseif(!$iRow['myimg_main']){ //use an alternative image if myimg_main is not available
@@ -691,7 +691,7 @@ function checkPromoValue($promoRef,$promoAlert=array(),$cCart='cart'){ #error_lo
 						//if so - use the saved promo item info, if not, add a new promo item to the cart
 						$pItmFound=0; $ckKeys=array('promoItem'.$frRow['id']);
 						if($frRow['invType']=='multiple' && $frRow['invArray']){
-							$invArr=unserialize($frRow['invArray']);
+							$invArr=unserialize($frRow['invArray'],['allowed_classes'=>false]);
 							foreach($invArr as $invK => $invD){$ckKeys[]='promoItem'.$frRow['id'].' '.$invK;}
 						}
 						foreach($ckKeys as $ckKey){
@@ -855,7 +855,7 @@ function addCartRowHTML($itmKey="",$itemVals=array(),$cCart='cart'){#errorLogArr
 		@$sRow=processDB('queryAssoc',"SELECT * FROM `_estore_items` WHERE `id`='".$itemVals['id']."' LIMIT 1");
 		$saleItem=$sRow['onSale']&&$sRow['salePrice']?1:0;
 		$basePrice=$saleItem?$sRow['salePrice']:$sRow['price'];
-		$itemOpts=$sRow['invArray']?unserialize($sRow['invArray']):array();
+		$itemOpts=$sRow['invArray']?unserialize($sRow['invArray'],['allowed_classes'=>false]):array();
 		$outOfStockLevel=$_SESSION['masterPrefs']['inventoryHideGlobal']?intval($_SESSION['masterPrefs']['inventoryHideGlobal']):($sRow['inventoryHideLevel']?intval($sRow['inventoryHideLevel']):0);
 		if(count($itemOpts)>0 && (!$inventoryItem || !$_SESSION['masterPrefs']['trackInventory'] || $sRow['inventory']>$outOfStockLevel)){
 			foreach($itemOpts as $t=>$i){if(!$_SESSION['masterPrefs']['trackInventory'] || $i['inventory']>$outOfStockLevel){ $optSelectCt++; $optSelectCur=$t;

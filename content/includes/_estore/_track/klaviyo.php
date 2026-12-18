@@ -89,7 +89,7 @@ function estoreDataTrackProcess($storeTrackRT,$arg=array()){#error_log('estoreDa
 				if(($_SESSION['masterPrefs']['separateOverviewImg']||$_SESSION['masterPrefs']['singleImageOnly'])&&$row['myimg_main']){
 					$row['itemImgLink']='https://'.$_SERVER['HTTP_HOST'].$row['myimg_main'];
 				}elseif(!$_SESSION['masterPrefs']['singleImageOnly']){
-					$gallery=unserialize($row['galleryData']);
+					$gallery=unserialize($row['galleryData'],['allowed_classes'=>false]);
 					foreach($gallery as $item){if(@$item['image']){$row['itemImgLink']='https://'.$_SERVER['HTTP_HOST'].$item['image'];break;}}
 				}
 				
@@ -147,7 +147,7 @@ function estoreDataTrackProcess($storeTrackRT,$arg=array()){#error_log('estoreDa
 				/*
                //process product variant options, and keep track of current variants to compare against existing remote variants
                if($_SESSION['masterPrefs']['itemMultiOptionsNums'] && $row['invType']=='multiple' && $row['invArray']){
-                  $itemOpts=unserialize($row['invArray']);
+                  $itemOpts=unserialize($row['invArray'],['allowed_classes'=>false]);
                }else{
                   $itemOpts=array('sglOptProd'=>array('rID'=>$row['id'],'itemNum'=>$row['itemNum'],'itemUPC'=>'','title'=>$titleNoBr,'inventory'=>$row['inventory'],'price'=>0,'dir'=>''));		
                }
@@ -271,10 +271,10 @@ function estoreDataTrackProcess($storeTrackRT,$arg=array()){#error_log('estoreDa
       case 'orderrefunded':
          if(!$ttl){$ttl='Refunded Order';}
          $oRow=processDB('queryAssoc',"SELECT * FROM `_estore_transactions` WHERE `orderID`='".escapeString($arg['orderID'])."' LIMIT 1");
-         $billing=unserialize($oRow['billing']);
-         $shipping=unserialize($oRow['shipping']);
-         $costs=unserialize($oRow['costs']);
-         $items=unserialize($oRow['items']);
+         $billing=unserialize($oRow['billing'],['allowed_classes'=>false]);
+         $shipping=unserialize($oRow['shipping'],['allowed_classes'=>false]);
+         $costs=unserialize($oRow['costs'],['allowed_classes'=>false]);
+         $items=unserialize($oRow['items'],['allowed_classes'=>false]);
          $stCodes=array_flip(selectLists('','states','','retarray',0));
          $cCodes=selectLists('','countryCodes','','retarray',0); 
          $pstr='{
@@ -374,7 +374,7 @@ function estoreDataTrackProcess($storeTrackRT,$arg=array()){#error_log('estoreDa
          $response = curl_exec($ch); 
          $info = curl_getinfo($ch);
          $err = curl_error($ch);
-         curl_close($ch); // close cURL resource, and free up system resources
+         #curl_close($ch); // close cURL resource, and free up system resources
          if($err){
             error_log('klaviyo track APL curl error: '.$err.', data: '.$arg['data']);
             return 0;

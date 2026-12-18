@@ -22,7 +22,7 @@ function recordEdit($getData){ $returnData='';
       while($iRow=processDB('assoc',$iRes)){
          //break out all item options as well
          if($iRow['invType']=='multiple' && $iRow['invArray']){
-            $itemOpts=unserialize($iRow['invArray']);
+            $itemOpts=unserialize($iRow['invArray'],['allowed_classes'=>false]);
             foreach($itemOpts as $t=>$i){$pOpts['_'.$iRow['id'].'|'.$t]=($_SESSION['masterPrefs']['itemNums']?($i['itemNum']?$i['itemNum']:$iRow['itemNum']).' - ':'').$iRow['title'].($t?' : '.$t:'');}
          }else{
             $pOpts['_'.$iRow['id'].'|']=($_SESSION['masterPrefs']['itemNums']?$iRow['itemNum'].' - ':'').$iRow['title'];
@@ -247,7 +247,7 @@ function recordsDisplay($getData){ $returnData='';
 		$pRow=processDB('queryAssoc',"SELECT * FROM `_estore_items` WHERE `id`='".intval(substr($prod[0],1))."' LIMIT 1");
       $pTitle=$pRow['title'];
       if($prod[1]){
-         $itemOpts=unserialize($pRow['invArray']);
+         $itemOpts=unserialize($pRow['invArray'],['allowed_classes'=>false]);
          $pTitle.=' : '.$itemOpts[$prod[1]]['title'];
       }
       $returnData.=cellDisplay(array('data'=>$pTitle,'align'=>'center','class'=>"bodySmallBlue"));

@@ -115,11 +115,11 @@ function customCellContent($curCol,$cData,$row,$inXtraRow=0){
 	if(!$curRowVals || $curRowVals['id']!=$row['id']){
 		$curRowVals=array(
 			'id'=>$row['id'],
-			'costs'=>empty($row['costs'])?[]:unserialize($row['costs']),
-			'pmtDetails'=>empty($row['pmtDetails'])?[]:unserialize($row['pmtDetails']),
-			'items'=>empty($row['items'])?[]:unserialize($row['items']),
-			'shipping'=>empty($row['shipping'])?[]:unserialize($row['shipping']),
-			'billing'=>empty($row['billing'])?[]:unserialize($row['billing'])
+			'costs'=>empty($row['costs'])?[]:unserialize($row['costs'],['allowed_classes'=>false]),
+			'pmtDetails'=>empty($row['pmtDetails'])?[]:unserialize($row['pmtDetails'],['allowed_classes'=>false]),
+			'items'=>empty($row['items'])?[]:unserialize($row['items'],['allowed_classes'=>false]),
+			'shipping'=>empty($row['shipping'])?[]:unserialize($row['shipping'],['allowed_classes'=>false]),
+			'billing'=>empty($row['billing'])?[]:unserialize($row['billing'],['allowed_classes'=>false])
 		); 
 	}
 	
@@ -174,11 +174,11 @@ function customCellContent($curCol,$cData,$row,$inXtraRow=0){
 		case 'shipZip':
       case 'shipCountry':
       case 'shipPhone':
-			$ship=unserialize($row['shipping']);
+			$ship=unserialize($row['shipping'],['allowed_classes'=>false]);
 			$shipCol=strtolower(str_replace('ship','',$curCol));
 			$cData=$ship[$shipCol];
          if(!$cData && $curCol=='shipPhone'){
-            $bill=unserialize($row['billing']);
+            $bill=unserialize($row['billing'],['allowed_classes'=>false]);
             $cData=$bill['phone'];
          }
 		break;
@@ -204,7 +204,7 @@ function customCellContent($curCol,$cData,$row,$inXtraRow=0){
 		
 		case 'pmtMethod': $cData=$cData?accessData('pmtKeys',$cData):'n/a'; break;
 		/*case 'items':
-			$items=unserialize($cData);
+			$items=unserialize($cData,['allowed_classes'=>false]);
 			$cData="";
 		 	foreach($items as $itmKey => $itemVals){
 				$cData.=($cData?"\n":"").($itemVals['itemNum']?($itemVals['itemNum'].' : '):'').html_entity_decode($itemVals['title'])."\n[Qty: ".$itemVals['qty']."] [Price: $".number_format($itemVals['itemTotal'],2,'.','').($itemVals['onSale']?" / sale price":"")."]";

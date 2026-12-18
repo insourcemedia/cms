@@ -97,7 +97,7 @@ if(accessData('estoreDetailTemplate')){
 			#if($_SESSION['masterPrefs']['shopItemSetCanonical']){$pgCanonical=$shopItemURL;} - canonical setup is now handled in pgMetaDataSetup() function
 			
 			//unserialize itemOptions if they exist for use in a few different places below
-			$itemOpts=$sRow['invArray']?unserialize($sRow['invArray']):array();
+			$itemOpts=$sRow['invArray']?unserialize($sRow['invArray'],['allowed_classes'=>false]):array();
 
 			$outOfStockLevel=$_SESSION['masterPrefs']['inventoryHideGlobal']?intval($_SESSION['masterPrefs']['inventoryHideGlobal']):($sRow['inventoryHideLevel']?intval($sRow['inventoryHideLevel']):0);
 			//setup all category data
@@ -110,7 +110,7 @@ if(accessData('estoreDetailTemplate')){
 			$singleItmOptID=$singleItmOptID?$singleItmOptID:($_REQUEST['sglop']?strip_tags($_REQUEST['sglop']):'');
 			if($singleItmOptID && /*$showSaleCatPerOpt &&*/ $sRow['invArray']){ //DONT restrict per the $showSaleCatPerOpt value here - allow single option direct links with or without per-option sales being active
 				$singlePrevID=0; $singleNextID=0; $singleIdFound=0;
-				#$itemOpts=unserialize($sRow['invArray']); //already unserialized above
+				#$itemOpts=unserialize($sRow['invArray'],['allowed_classes'=>false]); //already unserialized above
 				foreach($itemOpts as $t=>$i){ //keep track of any other internal single item callouts for prev/next as well as current
 					if($i['rID']==$singleItmOptID){$singleItmOpt=$i;$singleIdFound=1;}
 					elseif($singleIdFound==0&&$i['saleCat']){$singlePrevCurItemID=$i['rID'];}
@@ -200,7 +200,7 @@ if(accessData('estoreDetailTemplate')){
 			}
 			
 			//unpack image gallery data and get an initial image count, first image link and title text
-			$gallery=$sRow['galleryData']?unserialize($sRow['galleryData']):array();
+			$gallery=$sRow['galleryData']?unserialize($sRow['galleryData'],['allowed_classes'=>false]):array();
 			if(!$_SESSION['masterPrefs']['singleImageOnly'] && count($gallery)>0){
 				foreach($gallery as $item){if(@$item['image'] && file_exists($_SERVER['DOCUMENT_ROOT'].$item['image'])){
 					$imgCt++; 
@@ -360,7 +360,7 @@ if(accessData('estoreDetailTemplate')){
 			
 			$iOpts=""; ob_start(); $InvArrayOptsAvailable=0; #determine if this item has multiple options available - keep track of how many options are available
 			if($sRow['invType']=='multiple' && $sRow['invArray'] && ($sRow['itemType']!='physical' || !$_SESSION['masterPrefs']['trackInventory'] || $sRow['inventory']>$outOfStockLevel)){
-				#$itemOpts=unserialize($sRow['invArray']); //already unserialized above
+				#$itemOpts=unserialize($sRow['invArray'],['allowed_classes'=>false]); //already unserialized above
 				if(count($itemOpts)>0){ ?>	
 					<div id="shopPopOpts"><?php $optSelectHTML=""; $preSelOptIndex=0; $optSelectJS="";
 						//see if a pre-selected option was provided
@@ -527,7 +527,7 @@ if(accessData('estoreDetailTemplate')){
 							else{
 								//if the previous page has saleCat item options, add that data to the previous page link
 								if($showSaleCatPerOpt && $sPrev['invArray'] && strpos($sPrev['invArray'],'"saleCat";s:1:"1"')!==false){
-									$sPrevItemOpts=unserialize($sPrev['invArray']);
+									$sPrevItemOpts=unserialize($sPrev['invArray'],['allowed_classes'=>false]);
 									foreach($sPrevItemOpts as $t=>$i){if($i['saleCat']){$singlePrevNewItemID=$i['rID'];}} //looking for the last saleCat option, so don't break the foreach loop
 								}
 								$goItmData=$singlePrevCurItemID?$sRow:$sPrev;
@@ -542,7 +542,7 @@ if(accessData('estoreDetailTemplate')){
 							else{
 								//if the previous page has saleCat item options, add that data to the previous page link
 								if($showSaleCatPerOpt && $sNext['invArray'] && strpos($sNext['invArray'],'"saleCat";s:1:"1"')!==false){
-									$sNextItemOpts=unserialize($sNext['invArray']);
+									$sNextItemOpts=unserialize($sNext['invArray'],['allowed_classes'=>false]);
 									foreach($sNextItemOpts as $t=>$i){if($i['saleCat']){$singleNextNewItemID=$i['rID'];break;}} //looking for the first saleCat option, so break as soon as one is found
 								}
 								$goItmData=$singleNextCurItemID?$sRow:$sNext;
@@ -691,7 +691,7 @@ if(accessData('estoreDetailTemplate')){
 				// if any bulk discount is available, process here
 				if(processDB('rowCt',$pcRes)>0){
 					$pcRow=processDB('assoc',$pcRes); #error_log($pcRow['code']);
-					$bulkArray=$pcRow['bulkArray']?unserialize($pcRow['bulkArray']):array(); //the bulk array will already be in ascending order, so check for the next bulk discount level above the current cart total for the current item
+					$bulkArray=$pcRow['bulkArray']?unserialize($pcRow['bulkArray'],['allowed_classes'=>false]):array(); //the bulk array will already be in ascending order, so check for the next bulk discount level above the current cart total for the current item
 					$bAdCt=0; $bulkArrayCt=0; $bulkArrayTotal=count($bulkArray);
 					//if this bulk offer already exists in the cart, then other applicable products may already be in the cart, 
 					//so use the overall current cart qty applied to this promo, rather than just this particular item's current cart qty
@@ -959,7 +959,7 @@ if(accessData('estoreDetailTemplate')){
 					$ckStr=""; $ord="";
 					if(@$scType=='Collection' && @$scRow['galleryData'] && !$sRow['tags']){ 
 						//if this is a collection item, show other collection items if available - NOTE that scType and scRow are set in the estore-content script, so currently NOT available for overlays
-						$colGal=unserialize($scRow['galleryData']); $tmpStr="";
+						$colGal=unserialize($scRow['galleryData'],['allowed_classes'=>false]); $tmpStr="";
 						foreach($colGal as $gItem){if($gItem['recID']){$tmpStr.=($tmpStr?',':'').$gItem['recID'];}}
 						$ord=" ORDER BY FIELD(`id`,".$tmpStr.")"; $ckStr.="`id` IN (".$tmpStr.")";
 					}

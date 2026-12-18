@@ -14,7 +14,7 @@ function prepColData($curCol,$cData){
       if($curCol=='userID'){$cData=decryptData(accessData('encstr'),$cData);}
       elseif($curCol=='lastPwdReset' || $curCol=='tStampPwdReset'){$cData=$cData?date("n/j/y",$cData):'';}
 	   elseif($curCol=='privies'){
-         $prv=unserialize($cData); $cData=array();
+         $prv=unserialize($cData,['allowed_classes'=>false]); $cData=array();
          foreach($prv as $pk => $pv){
             if($pk=='_welcome'){continue;}
             $cData[]=$pk.': '.(intval($pv)==1?'yes':'no');
@@ -124,7 +124,7 @@ if($fExt=='userTotals'){
 			$eAdd=accessData('eAddNoEncrypt')?$row['eAdd']:decryptData(accessData('encstr'),$row['eAdd']);
 			if(!$uTotals[$eAdd]){
 				$uTotals[$eAdd]=array('total'=>0,'eAdd'=>$eAdd,'firstName'=>$row['firstName'],'lastName'=>$row['lastName']);
-				$addrData=$row['billing']&&$row['billing']!='a:0:{}'?unserialize($row['billing']):unserialize($row['shipping']);
+				$addrData=$row['billing']&&$row['billing']!='a:0:{}'?unserialize($row['billing'],['allowed_classes'=>false]):unserialize($row['shipping'],['allowed_classes'=>false]);
 				$uTotals[$eAdd]['address']=$addrData['address'];
 				$uTotals[$eAdd]['city']=$addrData['city'];
 				$uTotals[$eAdd]['state']=$addrData['state'];

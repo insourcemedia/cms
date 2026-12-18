@@ -382,8 +382,8 @@ if(@in_array('estore',$urlPath) && strpos($page,'estore-')===false){ //$page!='e
 					$pmFilter.=/*AND `onSale`='1' AND `salePrice`!='0' */" AND `salePrice`<='".number_format(floatval($_SESSION["masterPrefs"]['blowoutSaleAmt']),2,'.','')."'";
 				}else{
 					$pmRow=$GLOBALS["estorePrefs"]['storewidePromos']['_'.$c]; $catQ=array(); $sCatQ=array(); 
-					$assocCats=$pmRow['assocCats'] && $pmRow['assocCats']!='a:0:{}'?unserialize($pmRow['assocCats']):array();
-					$assocSubCatGroups=$pmRow['assocSubCatGroups'] && $pmRow['assocSubCatGroups']!='a:0:{}'?unserialize($pmRow['assocSubCatGroups']):array(); 
+					$assocCats=$pmRow['assocCats'] && $pmRow['assocCats']!='a:0:{}'?unserialize($pmRow['assocCats'],['allowed_classes'=>false]):array();
+					$assocSubCatGroups=$pmRow['assocSubCatGroups'] && $pmRow['assocSubCatGroups']!='a:0:{}'?unserialize($pmRow['assocSubCatGroups'],['allowed_classes'=>false]):array(); 
 					//add any category restrictions
 					foreach($assocCats as $pCat){$catQ[]="_estore_items.category='".$pCat['id']."'";}
 					if(count($catQ)>0){$pmFilter.=" AND (".implode(' OR ',$catQ).")";}
@@ -400,8 +400,8 @@ if(@in_array('estore',$urlPath) && strpos($page,'estore-')===false){ //$page!='e
 					foreach($_SESSION['masterPrefs']['storewidePromos'] as $pmRow){
 						if($pmRow['amount']>0){ //only include storewide promos with a discount amount set
 							$pmQry=""; $catQ=array(); $sCatQ=array();
-							$assocCats=$pmRow['assocCats'] && $pmRow['assocCats']!='a:0:{}'?unserialize($pmRow['assocCats']):array();
-							$assocSubCatGroups=$pmRow['assocSubCatGroups'] && $pmRow['assocSubCatGroups']!='a:0:{}'?unserialize($pmRow['assocSubCatGroups']):array(); 
+							$assocCats=$pmRow['assocCats'] && $pmRow['assocCats']!='a:0:{}'?unserialize($pmRow['assocCats'],['allowed_classes'=>false]):array();
+							$assocSubCatGroups=$pmRow['assocSubCatGroups'] && $pmRow['assocSubCatGroups']!='a:0:{}'?unserialize($pmRow['assocSubCatGroups'],['allowed_classes'=>false]):array(); 
 							//add any category restrictions
 							foreach($assocCats as $pCat){$catQ[]="_estore_items.category='".$pCat['id']."'";}
 							if(count($catQ)>0){$pmQry.="(".implode(' OR ',$catQ).")";}

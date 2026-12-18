@@ -104,7 +104,7 @@ function dbSubCatGroupAssocProcess($colName=""){
 
 function galleryRemove($galleryData,$rmvEmptyDir=0){
 	if($galleryData){
-		$gallery=unserialize($galleryData);
+		$gallery=unserialize($galleryData,['allowed_classes'=>false]);
       $galSourceDir="";
 		foreach($gallery as $item){ //DONT DELETE THE SOURCE IMAGES IF they're in the shared image upload folder, since they may be shared wtih other pages
 			if($item['image'] && strpos($item['image'],'_image_uploads')===false){removeFiles('fileSearch',$item['image'],0,1);$galSourceDir=$_SERVER['DOCUMENT_ROOT'].dirname($item['image']);} 

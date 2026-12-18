@@ -672,7 +672,7 @@ function reduceInventoryItem($itemID=0,$itemCol='id',$itemOpt='',$reduceQty=0,$c
 				$reduceQty=intval($reduceQty); $invTotal=intval($sRow[$invCol]); $itemOpts=array();
 				//if this is a sub option of the current item, first de-increment that sub-option
 				if($itemOpt && $sRow['invArray']){
-					$itemOpts=unserialize($sRow['invArray']);
+					$itemOpts=unserialize($sRow['invArray'],['allowed_classes'=>false]);
 					if($itemOpts[$itemOpt]){//if a matching item sub option was found, reduce its inventory and also the overall inventory
 						$itemOpts[$itemOpt][$invCol]-=$reduceQty;
 						//allow this particular item's inventory to go negative, but dont reduce the overall inventory by more than the total available for this item
@@ -855,14 +855,14 @@ function updateTxnUserAcct($orderID=0,$process='onsite',$processRes=array('succe
 				if($usedPromoCodes!=$uRow['usedPromoCodes']){$updateStr.=($updateStr?',':'')."`usedPromoCodes`='".escapeString($usedPromoCodes)."'";}
 				//process purchase associations with the current user account IF the current sale is FINAL
 				if($oRow['pmtStatus']=='auth' || $oRow['pmtStatus']=='sale' || $oRow['pmtStatus']=='nocharge'){
-					$oItems=$oRow['items']?unserialize($oRow['items']):array(); //unserialize current order items for use below
+					$oItems=$oRow['items']?unserialize($oRow['items'],['allowed_classes'=>false]):array(); //unserialize current order items for use below
 					//if there is a membership in the order - add it to the user account regardless of whether or not purchases are normally directly tied to user accounts
 					if(accessData('accountsActive') && accessData('accountMemberships') && $oItems['itemMembership']){#error_log('add membership');
 						processMembership('updateAccount',array($oItems['itemMembership'],$uRow),($process=='admin'?1:0));
 					}
 					//if explicitly associating purchased items with user accounts then update the current user account estoreItems with the purchased items
 					if(accessData('accountEstoreItemAssoc')){
-						$uItems=$uRow['estoreItems']?unserialize($uRow['estoreItems']):array(); $addItems=array();
+						$uItems=$uRow['estoreItems']?unserialize($uRow['estoreItems'],['allowed_classes'=>false]):array(); $addItems=array();
 						foreach($oItems as $itmKey => $oItem){
 							if(!$uItems[$itmKey] && $itmKey!='itemMembership' && $oItem['itemType']!='membership'){ //memberships are NOT normal store items, so DO NOT add them to the user's estoreItems 
 								$addItems[$itmKey]=array('date'=>time(),'id'=>$oItem['id'],'opt'=>$oItem['itmOpt'],'downloads'=>0,'views'=>0);
@@ -889,7 +889,7 @@ function updateTxnUserAcct($orderID=0,$process='onsite',$processRes=array('succe
 									if($pmtMethod=='cc'){unset($_SESSION['cart']['cc']['ccCVV']);} //remove the credit card CVV number!
 									//combine new payment data with any saved payment data - OR remove the current payment data entries from the saved pmt array
 									$savePmt=$_SESSION['cart'][$pmtMethod][$pmtMethod.'Save']||($_SESSION['cart']['pmtFrequency'] && accessData('pmtFreqUseOnsitePmtData') && accessData('sslPubKeyCheck'))?1:0;
-									$pmt=$uRow['pmt']?unserialize(decryptData($pmtPswd,$uRow['pmt'])):array();
+									$pmt=$uRow['pmt']?unserialize(decryptData($pmtPswd,$uRow['pmt']),['allowed_classes'=>false]):array();
 									foreach($_SESSION['cart'][$pmtMethod] as $k => $v){if($savePmt){$pmt[$k]=$v;}else{unset($pmt[$k]);}}
 									//serialize, encrypt and escape new payment data array for storage - IF the payment array is empty, pass an empty string to the database update
 									$pmt=count($pmt)>0?escapeString(encryptData($pmtPswd,serialize($pmt))):"";
@@ -903,7 +903,7 @@ function updateTxnUserAcct($orderID=0,$process='onsite',$processRes=array('succe
 								if($_SESSION['cart']['pmtFrequency'] && accessData('pmtFreqUseOnsitePmtData') && accessData('sslPubKeyCheck')){
 									if($pmtMethod=='cc'){unset($_SESSION['cart']['cc']['ccCVV']);} //remove the credit card CVV number!
 									//combine new payment data with any saved payment data 
-									$apmt=$uRow['apmt']?unserialize(decryptData(accessData('encstr'),$uRow['apmt'])):array();
+									$apmt=$uRow['apmt']?unserialize(decryptData(accessData('encstr'),$uRow['apmt']),['allowed_classes'=>false]):array();
 									foreach($_SESSION['cart'][$pmtMethod] as $k => $v){$apmt[$k]=sslEncode(decryptData(accessData('encstr'),$v));}
 									//serialize, encrypt and escape new payment data array for storage - IF the payment array is empty, pass an empty string to the database update
 									$apmt=count($apmt)>0?escapeString(encryptData(accessData('encstr'),serialize($apmt))):"";
@@ -970,7 +970,7 @@ function updateOrderStatus($rt="",$rtAct="",$rID=0,$ckTable="",$orderData=array(
 				if(!$reqVars['refundTotal']){$reqVars['refundTotal']=$row['pmtTotal'];} //assume total refund if a different amount is not specified
 				//get last 4 of credit card to send to gateway if available (authorize.net)
 				if(!empty($row['pmtDetails'])){
-					$pmtDetails=unserialize($row['pmtDetails']);
+					$pmtDetails=unserialize($row['pmtDetails'],['allowed_classes'=>false]);
 					foreach($pmtDetails as $pmtTitle=>$pmtData){
 						if(strpos($pmtTitle,'Last 4')===0){
 							$reqVars['ccLast4']=decryptData(accessData('encstr'),$pmtData);
@@ -1008,7 +1008,7 @@ function updateOrderStatus($rt="",$rtAct="",$rID=0,$ckTable="",$orderData=array(
 						$processOK=1; //if no txnID, assume this is an offline sale, and simply mark it as processed
 						//also remove any credit card or banking account data since the offline processing is complete
 						if(!empty($row['pmtDetails']) && $row['pmtDetails']!='a:0:{}'){
-                     $pmtDetails=unserialize($row['pmtDetails']); $newPmtDetails=array();
+                     $pmtDetails=unserialize($row['pmtDetails'],['allowed_classes'=>false]); $newPmtDetails=array();
                      foreach($pmtDetails as $pmtTitle=>$pmtData){if(strpos($pmtTitle,'Last 4')===0||strpos($pmtTitle,'Type')!==false){$newPmtDetails[$pmtTitle]=$pmtData;}} //save last 4 of card and card type if available
                      $newPmtDetails['Processed']=date("n/j/y",time());#errorLogArray($newPmtDetails);
 							$uResPmt=processDB('query',"UPDATE `".$ckTable."` SET `pmtDetails`='".escapeString(serialize($newPmtDetails))."' WHERE `id`='".$reqVars['rID']."' LIMIT 1");
@@ -1135,7 +1135,7 @@ function updateOrderStatus($rt="",$rtAct="",$rID=0,$ckTable="",$orderData=array(
 					$deadTxn=strpos('sale auth pending echeck nocharge',$pmtStatus)===false?1:0;
 					if(!$deadTxn){
 						//update shipping method, shipping cost, sales tax, and overall total in the costs array
-						$costs=unserialize($oRow['costs']);
+						$costs=unserialize($oRow['costs'],['allowed_classes'=>false]);
 						if(accessData('checkoutType')!='onsite'){//DONT update shipping method if checkout was onsite
 							$costs['shipSelect']=$orderData['shipping_method']?$orderData['shipping_method']:'Standard';
 						} 
@@ -1176,7 +1176,7 @@ function prepOrderStreamLinks($oRow=array(),$oItem=array(),$linkPrefix="",$linkS
 	$dLinks=array();
    $eRow=processDB("queryAssoc","SELECT * FROM _estore_items WHERE `id`='".intval($oItem['id'])."' LIMIT 1"); 
    if(!empty($eRow['multiStreams'])){
-      $dCt=0; $r=unserialize($eRow['multiStreams']);
+      $dCt=0; $r=unserialize($eRow['multiStreams'],['allowed_classes'=>false]);
       foreach($r as $r2){$dCt++;
          $dLinks[]=array(($r2['title']?$r2['title']:'View Media'),siteHostURL().'?'.urlencode(base64_encode('mpd|'.$oItem['id'].'|'.$oRow['id'].'|'.$r2['rID'])),1);
       }
@@ -1204,7 +1204,7 @@ function prepOrderDownloadLinks($oRow=array(),$oItem=array(),$linkPrefix="",$lin
 		#$eRow=!$rowCk?array():processDB("queryAssoc","SELECT * FROM _estore_items WHERE `id`='".$oItem['id']."' LIMIT 1"); 
 		$eRow=processDB("queryAssoc","SELECT * FROM _estore_items WHERE `id`='".intval($oItem['id'])."' LIMIT 1"); 
 		if(!empty($eRow['multiFiles'])){ //8-28-21 multiple file downloads using remote URLs - added for DogBone
-			$dCt=0; $r=unserialize($eRow['multiFiles']);
+			$dCt=0; $r=unserialize($eRow['multiFiles'],['allowed_classes'=>false]);
 			foreach($r as $r2){$dCt++;
 				$dLinks[]=array(($r2['title']?$r2['title']:'Download Link'),prepActionLink($oItem['id'],'file|'.$oItem['id'].'|_estore_items|~'.$r2['rID'].'~'.$expDate.'~'.$oRow['id'],"hrefAbsDownload"),1);
 			}
@@ -1235,8 +1235,8 @@ function generateTxnEmail($rStep='',$IDcol='',$IDval=0,$processRes=array('succes
 			$oRow=processDB('assoc',$oRes);
          //10-16-26 DBH - always read in the user account data if available - may be needed below
          $uRow=empty($oRow['acctID'])?array():processDB("queryAssoc","SELECT * FROM `_usracts` WHERE `id`=".intval($oRow['acctID'])); #errorLogArray($uRow);
-			$orderPrefs=$oRow['orderPrefs']?unserialize($oRow['orderPrefs']):array();//6-7-22 Moore - added for text message alert prefs
-			$costs=unserialize($oRow['costs']);
+			$orderPrefs=$oRow['orderPrefs']?unserialize($oRow['orderPrefs'],['allowed_classes'=>false]):array();//6-7-22 Moore - added for text message alert prefs
+			$costs=unserialize($oRow['costs'],['allowed_classes'=>false]);
 			$pmtType=ucfirst($oRow['pmtType']);
 			if($_SESSION['sitePanels'][$ckTable]['altTitle'.$pmtType]){$pmtType=$_SESSION['sitePanels'][$ckTable]['altTitle'.$pmtType];} //custom payment type title
 			$pmtTypePrefix=$_SESSION['sitePanels'][$ckTable]['noPmtTypePrefix']?'':$pmtType; //dont include the payment type prefix on some of the information lines if requested (too redundant sometimes)
@@ -1341,7 +1341,7 @@ function generateTxnEmail($rStep='',$IDcol='',$IDval=0,$processRes=array('succes
 					$emMsg.=$rType<2?"":'</div>';
 				}
             //unpack shipping data even if this is a pickup - needed below for possible Canada order email alert
-            $shipping=!empty($oRow['shipping'])?unserialize($oRow['shipping']):array();
+            $shipping=!empty($oRow['shipping'])?unserialize($oRow['shipping'],['allowed_classes'=>false]):array();
 				//add shipping address
 				if(!empty($shipping) && !$costs['shipPickup']){
 					$emMsg.=$secOpen.(!empty($_SESSION['masterPrefs']['shippingTitle'])?$_SESSION['masterPrefs']['shippingTitle']:'Shipping Address').$secClose;
@@ -1360,7 +1360,7 @@ function generateTxnEmail($rStep='',$IDcol='',$IDval=0,$processRes=array('succes
 			}
 			//add billing info if available and NOT generating shipping receipt, and NOT showing inline in user account
 			if($rStep!='Shipped' && accessData('txnShowBilling') && $oRow['billing'] && $oRow['billing']!='a:0:{}' && $rType!=2){
-				$billing=unserialize($oRow['billing']);
+				$billing=unserialize($oRow['billing'],['allowed_classes'=>false]);
 				$emMsg.=$secOpen.(!empty($_SESSION['masterPrefs']['billingTitle'])?$_SESSION['masterPrefs']['billingTitle']:($oRow['pmtType']=='donation'?"Donor":"Billing")." Information").$secClose;
 				//include all available fields EXCEPT email 
 				$billing=array_merge(array('name'=>$billing['firstName'].' '.$billing['lastName']),$billing); unset($billing['firstName']); unset($billing['lastName']); //combine names for display
@@ -1374,7 +1374,7 @@ function generateTxnEmail($rStep='',$IDcol='',$IDval=0,$processRes=array('succes
 				#$fileWatermark=accessData('accountEstoreItemWatermark');
 				#$fileAcctTrack=accessData('accountEstoreItemAssoc')&&accessData('txnUserAccts')&&$oRow['acctID']?1:0;
 				$saleComplete=strpos('auth sale nocharge',$oRow['pmtStatus'])!==false?1:0; //set saleComplete variable to control possible product links below
-				$oItems=unserialize($oRow['items']); $itmTypes=array(); $bulkDiscount=$oRow['bulkDiscount']?unserialize($oRow['bulkDiscount']):array();
+				$oItems=unserialize($oRow['items'],['allowed_classes'=>false]); $itmTypes=array(); $bulkDiscount=$oRow['bulkDiscount']?unserialize($oRow['bulkDiscount'],['allowed_classes'=>false]):array();
 				$emMsg.=$secOpen.($rStep=='Shipped'?'Shipped':$pmtTypePrefix)." Item".(count($oItems)>1?"s":"").$secCloseInline.($rType>=2?'<ul style="list-style-type:none;">':'');
 				foreach($oItems as $oItmKey => $oItem){ $itmInc++;
 					$saleItem=$oItem['onSale']&&$oItem['salePrice']?1:0;
@@ -1677,8 +1677,8 @@ function orderTotalsReport($tp='txt',$cron=0,$start="",$stop="",$repContent='all
 		$oRes=processDB('query',$qStr);
 		while($oRow=processDB('assoc',$oRes)){
 			//setup order variables and unserialize data
-			$costs=unserialize($oRow['costs']);
-			$items=$oRow['items']?unserialize($oRow['items']):array();
+			$costs=unserialize($oRow['costs'],['allowed_classes'=>false]);
+			$items=$oRow['items']?unserialize($oRow['items'],['allowed_classes'=>false]):array();
 			$oGross=floatval($oRow['pmtTotal'])-floatval($oRow['pmtRefund']);
 			$oShip=$costs['shipTotal']==0?0:floatval($costs['shipTotal'])+($costs['shipSalesTaxEmbed']?floatval($costs['shipSalesTax']):0);
 			$oTax=$costs['salesTax']==0?0:floatval($costs['salesTax'])+(!$costs['shipSalesTaxEmbed']?floatval($costs['shipSalesTax']):0);
@@ -1699,7 +1699,7 @@ function orderTotalsReport($tp='txt',$cron=0,$start="",$stop="",$repContent='all
 					}
 					//include some payment details - setup for Southdale Eye Clinic where each transaction will appear in its own line
 					if($_SESSION['masterPrefs']['reportPmtData']){
-						$pmtData=unserialize($oRow['pmtDetails']);
+						$pmtData=unserialize($oRow['pmtDetails'],['allowed_classes'=>false]);
 						switch($oRow['pmtMethod']){
 							case 'cc':
 								$iData[$itmNumKey]['pmtData'][]=$pmtData['Card Type'].' • '.decryptData(accessData('encstr'),$pmtData['Last 4|sym']);
@@ -1978,7 +1978,7 @@ function lowInventoryReport($tp='txt',$cron=0){ //tp = txt, html, pdf, email
 			if(!$qRow['invArray']){
 				$repData[$c.'InvItems'][$qRow['inventory'].'.'][]=array('inventory'=>$qRow['inventory'],'itemNum'=>$qRow['itemNum'],'title'=>$qRow['title'],'optTitle'=>'');
 			}else{ //if this item DOES have invArray values, check each individual option for inventory status
-				$invArray=unserialize($qRow['invArray']);
+				$invArray=unserialize($qRow['invArray'],['allowed_classes'=>false]);
 				foreach($invArray as $t => $i){ #'rID','order','title','inventory','price','dir','saleCat'
 					if($i['inventory']<=$repData[$c.'InvAlertLevel']&&($c=='no'||$i['inventory']>$repData['noInvAlertLevel'])){
 						$repData[$c.'InvItems'][$i['inventory'].'.'][]=array('inventory'=>$i['inventory'],'itemNum'=>($i['itemNum']?$i['itemNum']:$qRow['itemNum']),'title'=>$qRow['title'],'optTitle'=>strip_tags($qRow['optsTitle']).' '.$i['title']);
@@ -2157,7 +2157,7 @@ function subscriptionAutoTxns($acctID=0,$noUsrAlert=0,$adminUsr=0){ #error_log('
    while($sRow=processDB('assoc',$sRes)){ #error_log('check subscription:');errorLogArray($sRow);
       if(!$uRow=processDB('queryAssoc',"SELECT * FROM `_usracts` WHERE `id`=".intval($sRow['acctID'])." AND `approved`=1")){continue;} //skip if user account is not available
       $oRow=!$sRow['orderID']?array():processDB('queryAssoc',"SELECT * FROM `_estore_transactions` WHERE `orderID`='".escapeString($sRow['orderID'])."'"); //retrieve original order details if possible for use below
-      $item=unserialize($sRow['item']); 
+      $item=unserialize($sRow['item'],['allowed_classes'=>false]); 
       if($item['pmtDelay']){unset($item['pmtDelay']);} //remove any pmtDelay values if they exist (initial membership)
       if($sRow['pmtType']=='renewal'){$item['notes']='';} //remove membership renewal note about start date, interval and cost - that's include in the line-item title
       #if($item['notes']&&strpos($item['notes'],' beginning')!==false){$item['notes']=explode(' beginning',$item['notes'],2);$item['notes']=$item['notes'][0];}
@@ -2212,8 +2212,8 @@ function subscriptionAutoTxns($acctID=0,$noUsrAlert=0,$adminUsr=0){ #error_log('
       $_SESSION[$cCart]['lastName']=$uRow['lastName'];
       $_SESSION[$cCart]['taxID']=$uRow['taxID'];
       $_SESSION[$cCart]['company']=$uRow['company'];
-      $_SESSION[$cCart]['shipping']=$uRow['shipping']?unserialize($uRow['shipping']):array(); //unpack the shipping data - SHOULD shipping from original order be used instead?
-      $_SESSION[$cCart]['billing']=$uRow['billing']?unserialize($uRow['billing']):array(); //unpack the billing data
+      $_SESSION[$cCart]['shipping']=$uRow['shipping']?unserialize($uRow['shipping'],['allowed_classes'=>false]):array(); //unpack the shipping data - SHOULD shipping from original order be used instead?
+      $_SESSION[$cCart]['billing']=$uRow['billing']?unserialize($uRow['billing'],['allowed_classes'=>false]):array(); //unpack the billing data
 
       //grab a few values from original order if available
       $_SESSION[$cCart]['orderID']=createIncID('S');
@@ -2347,7 +2347,7 @@ function rewardsAutoTxns($acctID=0){ #error_log('rewardsAutoTxns'); //11-6-23 DB
             if($pRow=processDB('queryAssoc',"SELECT * FROM `_estore_items` WHERE `id`='".intval(substr($pdID[0],1))."' AND `approved`='1' LIMIT 1")){ //make sure the indicated item exists
                $invArray=array('inv'=>array('inventory'=>$pRow['inventory'],'itemNum'=>$pRow['itemNum'],'itemUPC'=>$pRow['itemUPC']));
                if($_SESSION['masterPrefs']['trackInventory'] && !$_SESSION['sitePanels']['_estore_sub_rewards']['ignoreInventory']){ //make sure inventory is available
-                  if($pRow['invType']=='multiple' && $pRow['invArray']){$invArray=unserialize($pRow['invArray']);}
+                  if($pRow['invType']=='multiple' && $pRow['invArray']){$invArray=unserialize($pRow['invArray'],['allowed_classes'=>false]);}
                   if(!$invArray[$pdID[1]?$pdID[1]:'inv']['inventory']){//include an admin alert email HERE (use break rather than continue since NO product is available)
                      ## ADMIN EMAIL ALERT HERE ##
                      error_log('rewards item out of inventory: '.$rRow['product']); break;
@@ -2363,11 +2363,11 @@ function rewardsAutoTxns($acctID=0){ #error_log('rewardsAutoTxns'); //11-6-23 DB
                $_SESSION[$cCart]['email']=$uRow['eAdd'];
                $_SESSION[$cCart]['firstName']=$uRow['firstName'];
                $_SESSION[$cCart]['lastName']=$uRow['lastName'];
-               #$_SESSION[$cCart]['shipping']=unserialize($uRow['shipping']?$uRow['shipping']:$uRow['billing']); 
-               $_SESSION[$cCart]['shipping']=$uRow['shipping']?unserialize($uRow['shipping']):array('address'=>$uRow['address'],'city'=>$uRow['city'],'state'=>$uRow['state'],'country'=>$uRow['country'],'zip'=>$uRow['zip']); 
+               #$_SESSION[$cCart]['shipping']=unserialize($uRow['shipping']?$uRow['shipping']:$uRow['billing'],['allowed_classes'=>false]); 
+               $_SESSION[$cCart]['shipping']=$uRow['shipping']?unserialize($uRow['shipping'],['allowed_classes'=>false]):array('address'=>$uRow['address'],'city'=>$uRow['city'],'state'=>$uRow['state'],'country'=>$uRow['country'],'zip'=>$uRow['zip']); 
                $_SESSION[$cCart]['shipping']['firstName']=$uRow['firstName'];
                $_SESSION[$cCart]['shipping']['lastName']=$uRow['lastName'];
-               $_SESSION[$cCart]['billing']=array();#$uRow['billing']?unserialize($uRow['billing']):$_SESSION[$cCart]['shipping'];
+               $_SESSION[$cCart]['billing']=array();#$uRow['billing']?unserialize($uRow['billing'],['allowed_classes'=>false]):$_SESSION[$cCart]['shipping'];
                //setup other standard order/cart values
                $_SESSION[$cCart]['orderID']=createIncID('R');
                $_SESSION[$cCart]['pmtPath']=$cCart; 
@@ -2470,11 +2470,11 @@ function estoreAutoTxns(){ #error_log('in estoreAutoTxns'); OLDER full order aut
 							$_SESSION[$cCart]['acctID']=$oRow['acctID'];
 							$_SESSION[$cCart]['orderID']=createIncID('S');
 							
-							$_SESSION[$cCart]['shipping']=unserialize($oRow['shipping']); //unpack the shipping data
-							$_SESSION[$cCart]['billing']=unserialize($oRow['billing']); //unpack the billing data
-							$_SESSION[$cCart]['items']=unserialize($oRow['items']); //unpack the item data
+							$_SESSION[$cCart]['shipping']=unserialize($oRow['shipping'],['allowed_classes'=>false]); //unpack the shipping data
+							$_SESSION[$cCart]['billing']=unserialize($oRow['billing'],['allowed_classes'=>false]); //unpack the billing data
+							$_SESSION[$cCart]['items']=unserialize($oRow['items'],['allowed_classes'=>false]); //unpack the item data
 							
-							$costs=unserialize($oRow['costs']); //unpack the costs data
+							$costs=unserialize($oRow['costs'],['allowed_classes'=>false]); //unpack the costs data
 							$_SESSION[$cCart]['cartTotal']=$costs['cartTotal'];
 							$_SESSION[$cCart]['promoCode']['value']=$costs['promoDiscount'];
 							$_SESSION[$cCart]['autoPromo']['value']=$costs['autoPromoDiscount'];
@@ -2538,7 +2538,7 @@ function estoreAutoTxns(){ #error_log('in estoreAutoTxns'); OLDER full order aut
 								case 'eft': $pmtKeys=array('eftAccount','eftRouting'); break;
 								default: $pmtKeys=array();
 							}
-							$apmt=unserialize(decryptData(accessData('encstr'),$uRow['apmt']));
+							$apmt=unserialize(decryptData(accessData('encstr'),$uRow['apmt']),['allowed_classes'=>false]);
 							foreach($pmtKeys as $k){
 								if($apmt[$k]){
 									$_SESSION[$cCart][$oRow['pmtMethod']][$k]=encryptData(accessData('encstr'),sslDecode($apmt[$k],$maPswd));
@@ -2610,7 +2610,7 @@ function estoreAutoTxns(){ #error_log('in estoreAutoTxns'); OLDER full order aut
 
 function shipTrackRedirect($oID){
 	if(!$oRow=processDB('queryAssoc',"SELECT * FROM `_estore_transactions` WHERE `".(accessData('estorePrefs','shipShortcutUseRecID')?'id':'orderID')."`='".$oID."' LIMIT 1")){die('Sorry, order not found.');}
-	$costs=unserialize($oRow['costs']);
+	$costs=unserialize($oRow['costs'],['allowed_classes'=>false]);
 	if($costs['shipPickup']){die('Order #'.$oRow['orderID'].' is set for customer pick up.');}
 	if(!$oRow['shipDate']){die('Sorry, order #'.$oRow['orderID'].' has not shipped.');}
 	if(!$oRow['shipCarrier']||!$oRow['shipTracking']){die('Sorry, order #'.$oRow['orderID'].' does not have carrier or tracking data available.');}
@@ -2634,7 +2634,7 @@ function sendOrderTextMsg($oRow,$rt){$rt=strtolower($rt);#error_log('sendOrderTe
 	if(!$relURL=accessData('txtMsgScript')){/*error_log('txtmsg no text script');*/ return;}
 	if(is_int($oRow)){$oRow=processDB('queryAssoc',"SELECT * FROM `_estore_transactions` WHERE `id`='".intval($oRow)."' LIMIT 1");}
 	if(!$oRow||!$oRow['orderPrefs']){/*error_log('txtmsg no orderPrefs');*/ return;}
-	$orderPrefs=unserialize($oRow['orderPrefs']);
+	$orderPrefs=unserialize($oRow['orderPrefs'],['allowed_classes'=>false]);
 	if(!$orderPrefs['textNum']||!$orderPrefs['textAlerts']||$orderPrefs['textAlerts']!='yes'){/*error_log('txtmsg no num or alert allowed');*/ return;}
 	if(!$oRow['shipOrder']){/*error_log('txtmsg no ship order');*/ return;}
 	$msg="";
@@ -2655,7 +2655,7 @@ function sendOrderTextMsg($oRow,$rt){$rt=strtolower($rt);#error_log('sendOrderTe
 			}
 		break;
 		case 'shipped':
-			$costs=unserialize($oRow['costs']);
+			$costs=unserialize($oRow['costs'],['allowed_classes'=>false]);
 			if($costs['shipPickup']){
 				$msg=$_SESSION['masterPrefs']['txtMsgPickupConf']?str_replace('1234-1234567',$oRow['orderID'],trim($_SESSION['masterPrefs']['txtMsgPickupConf'])):$ord." is ready for pick up.".$call;
 			}elseif($oRow['shipDate']){

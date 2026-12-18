@@ -14,7 +14,7 @@ function displaySetup(){
 	//proceed here only if we are updating the prefs
 	if(strip_tags($_REQUEST["updatePrefs"])){
 		//get saved values for the current site setup prefs and setup new pref values array
-		$prevRow=processDB('assoc',$prevRes); $prevPrefs=unserialize($prevRow['prefs']); $prefValues=array();
+		$prevRow=processDB('assoc',$prevRes); $prevPrefs=unserialize($prevRow['prefs'],['allowed_classes'=>false]); $prefValues=array();
 		//now clean all sent values - NOTE we'll need to make an exception here if we're ever handling any HTML
 		$htmlItems=array('newsletterFooter','siteAlertMsg','acctLoginMessage','missingMsg','unavailableMsg','acctSignupEmailMsg','acctSignupAlertMsg');
 		#$value,$quoteMe=0,$escapeMe=0,$dontFixChars=0,$noHTMLencode=0,$stripTags=0,$keepSafeTags=0
@@ -92,7 +92,7 @@ function displaySetup(){
    
 	//get the existing site setup data
 	$pRes=processDB('query',"SELECT `prefs` FROM `_site_setup` WHERE `name`='".$name."' LIMIT 1");
-	if(processDB('rowCt',$pRes)>0){$pRow=processDB('assoc',$pRes);$prefs=unserialize($pRow['prefs']);}else{$prefs=array();}
+	if(processDB('rowCt',$pRes)>0){$pRow=processDB('assoc',$pRes);$prefs=unserialize($pRow['prefs'],['allowed_classes'=>false]);}else{$prefs=array();}
 	//open the page
 	$body.='<td align="center" valign="top"><div style="display:inline-block;min-width:800px;"><h1>'.$panelData['plr'].'</h1>';
 	if($alert){$body.='<div class="panel'.($updateOK?'Success':'Fail').'Msg">'.$alert.'</div>';}

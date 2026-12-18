@@ -23,7 +23,7 @@ switch($route){
       if(!empty($recordID)){
          $dRes=processDB('query',"SELECT `".$galleryCol."` FROM `".$curPanel."` WHERE `id`='".$recordID."' LIMIT 1");
          $dRow=processDB('assoc',$dRes);
-         $gallery=$dRow[$galleryCol]?unserialize($dRow[$galleryCol]):array();
+         $gallery=$dRow[$galleryCol]?unserialize($dRow[$galleryCol],['allowed_classes'=>false]):array();
          foreach($gallery as $item){ //ONLY add gallery images & thumbs to the deletion list IF they are not coming from the shared images folder
             if($item['image'] && strpos($item['image'],'_image_uploads')==false){$rmImages[$item['image']]=1;}
             if($item['thumb'] && strpos($item['thumb'],'_image_uploads')==false){$rmImages[$item['thumb']]=1;}
@@ -169,7 +169,7 @@ switch($route){
                         <!--form input lines will be added here-->
                         <?php
                         if($recordID && $row["galleryData"] && $row["galleryData"]!='a:0:{}'){
-                            $gallery=unserialize($row["galleryData"]);
+                            $gallery=unserialize($row["galleryData"],['allowed_classes'=>false]);
                             $rCt=count($gallery);
                             $newRow=1;
                             $route='display';

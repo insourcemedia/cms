@@ -165,7 +165,7 @@ function standardAccessData($req='',$arg='',$arg2=''){ //3-17-25 - moved all sta
 				$retArray=array();
 				//NOTE that the estore prefs have been moved into the master prefs database - the estore prefs should no-longer be called, so this is just for safety if I missed updating any script
 				$nRes=processDB('query',"SELECT `prefs` FROM `_site_setup` WHERE `name`='".($arg=='estore'?'master':$arg)."' LIMIT 1");
-				if(processDB('rowCt',$nRes)>0){@$nRow=processDB('assoc',$nRes); $retArray=unserialize($nRow['prefs']);}
+				if(processDB('rowCt',$nRes)>0){@$nRow=processDB('assoc',$nRes); $retArray=unserialize($nRow['prefs'],['allowed_classes'=>false]);}
 				//if this is the estore prefs, OR masterPrefs and the estore is active, also add any estoreSetup data
 				if($arg=='estore'||($arg=='master'&&(accessData('estoreActive')||accessData('estoreForcePrefs')))){$retArray=array_merge($retArray,accessData('estoreSetup'));}
 				//setup session if not a return array request, otherwise immediately return the array
@@ -293,22 +293,14 @@ function connectDB($DBhost="",$DBuser="",$DBpswd="",$DBname="",$DBflag=""){
 	#error_log('connect request: '.$DBname.', activeDB: '.$GLOBALS['activeDB']);
 	//connect to the datbase if needed
 	if($DBhost && $DBuser && $DBpswd && $DBname && (empty($GLOBALS['activeDB']) || $GLOBALS['activeDB']!=$DBname)){
-		if(getPhpVersion()>5.6 || accessData('DBconnect')=='mysqli'){
+		#if(accessData('DBconnect')=='mysqli'){
 			if(isset($GLOBALS['sqlObj'])){processDB('closeDB');}
 			$GLOBALS['sqlObj']=new mysqli($DBhost, $DBuser, $DBpswd, $DBname);
 			if($err=processDB('errorCk')){
 				die("Unable to establish database connection. <br>Error:".$err);
 			}
 			processDB('charSet',(accessData('DBUTF8')?'utf8':'latin1')); //make sure all queries are carried out in designated character set
-		}else{ 
-			if(!@mysql_connect($DBhost,$DBuser,$DBpswd)){ //if the database cant be found at all, just die here to avoid a redirect loop
-				die("Unable to establish database connection. <br>Error:".mysql_error());
-			}
-			if(!@mysql_select_db($DBname)){ //if the database cant be found at all, just die here to avoid a redirect loop
-				die("Unable to open the database.<br>Please try again later.");
-			}
-			mysql_set_charset(accessData('DBUTF8')?'UTF8':'latin1'); //make sure all queries are carried out in designated character set
-		}
+		#}
 		$GLOBALS['activeDB']=$DBname; //save the current database name
 		return 1;
 	}
@@ -634,7 +626,7 @@ function getIpData($ipCheck){//10-4-23 HODAG //CA IP: 142.161.149.182, US IP: 74
    if($geoTbl){
       if($gCk=processDB('queryAssoc',"SELECT * FROM `_geolocations` WHERE `IP`='".escapeString($ipCheck)."' ORDER BY `tStamp` DESC LIMIT 1")){ #error_log('old geo for '.$ipCheck);
          #$retArr=json_decode($gCk['data'],1); #errorLogArray($retArr);
-         $retArr=unserialize($gCk['data']); #errorLogArray($retArr);
+         $retArr=unserialize($gCk['data'],['allowed_classes'=>false]); #errorLogArray($retArr);
       }
    }
    //if still here, no table row was found so run full query
@@ -788,7 +780,7 @@ function getDistanceData($fmAddr,$toAddr){ //OLDER method - getRouteData() below
    curl_setopt($ch,CURLOPT_TIMEOUT, 60); 
    $response = curl_exec($ch);
    $info = curl_getinfo($ch);
-   curl_close($ch);
+   #curl_close($ch);
    $actualResponse = (isset($info["header_size"]))?substr($response,$info["header_size"]):"";
    $jsonData = json_decode($actualResponse,1); #errorLogArray($jsonData);
    if($jsonData['status']=='REQUEST_DENIED'){return array('error'=>'Lookup request denied');}
@@ -851,7 +843,7 @@ function getRouteData($fmData=array(),$toData=array(),$addData=array()){
    curl_setopt($ch,CURLOPT_TIMEOUT, 60); 
    $response = curl_exec($ch);
    $info = curl_getinfo($ch);
-   curl_close($ch);
+   #curl_close($ch);
    $actualResponse = (isset($info["header_size"]))?substr($response,$info["header_size"]):"";
    $jsonData = json_decode($actualResponse,1); #errorLogArray($jsonData);
    if(!$jsonData){return array('error'=>'No data returned');}
@@ -877,7 +869,7 @@ function getGeoLocation($latLongOnly=1,$args=array(),$allowCityOnly=0){#error_lo
 		curl_setopt($ch,CURLOPT_TIMEOUT, 60); 
 		$response = curl_exec($ch); #error_log('response: '.$response);
 		$info = curl_getinfo($ch);
-		curl_close($ch);
+		#curl_close($ch);
 		$actualResponse = (isset($info["header_size"]))?substr($response,$info["header_size"]):"";
 		$jsonData = json_decode($actualResponse,1);
 		if(is_array($jsonData)){
@@ -933,7 +925,7 @@ function validateMailingAddress($addrVals=array()){//6-29-26 use Google Address 
   ]);
    $response = curl_exec($ch); #error_log('response: '.$response);
    $info = curl_getinfo($ch);
-   curl_close($ch);
+   #curl_close($ch);
    $actualResponse = (isset($info["header_size"]))?substr($response,$info["header_size"]):""; #error_log('raw response: '.$actualResponse);
    $jsonData = json_decode($actualResponse,1);
    if(is_array($jsonData)){#errorLogArray($jsonData);#error_log('got json data'); error_log("next action: ".$jsonData['result']['verdict']['possibleNextAction']);
@@ -1299,7 +1291,7 @@ function pgMetaDataSetup(){
 	$meta['preloadImg']=!empty($pgPreloadImg)?$pgPreloadImg:(!empty($pData['preloadImg'])?$pData['preloadImg']:'');
    if(!$smImage && ($pData['libimg_share']||$pData['myimg_src']||$pData['myimg_1']||$pData['libimg_1']||$pData['galleryData'])){
       if(!$imgSrc=$pData['libimg_share']?$pData['libimg_share']:($pData['myimg_src']?$pData['myimg_src']:($pData['myimg_1']?$pData['myimg_1']:$pData['libimg_1']))){
-         $galData=$pData['galleryData']!='a:0:{}'?unserialize($pData['galleryData']):array();
+         $galData=$pData['galleryData']!='a:0:{}'?unserialize($pData['galleryData'],['allowed_classes'=>false]):array();
          foreach($galData as $gD){
             if($gD['image']){
                $imgSrc=$gD['image'];
@@ -2723,7 +2715,7 @@ function processContent($pgContent){
 				#error_log($libsPath."../content/includes/gallery_embed.php");
 				ob_start(); require($libsPath."../content/includes/gallery_embed.php"); $galEmbed=ob_get_clean();
 				//loop through images
-				$gallery=unserialize($gRow['galleryData']);
+				$gallery=unserialize($gRow['galleryData'],['allowed_classes'=>false]);
 				$maxWidth=$_SESSION['mediaDef']['galleries']['embedMaxW']; if(!$maxWidth){$maxWidth=600;} 
 				$maxHeight=$_SESSION['mediaDef']['galleries']['embedMaxH']; if(!$maxHeight){$maxHeight=400;}
 				foreach($gallery as $item){if($item['image']){$gImgCt++;
@@ -2925,7 +2917,7 @@ function mediaLink2embed($url="",$retURL=0,$retThumb=0,$retArray=0,$altWidth=0,$
 		$mArray[]=$retURL?$vidURL:'<iframe src="'.$vidURL.'" width="'.$embWidth.'" height="'.$embHeight.'" frameborder="0" allowFullScreen="1"></iframe>';
 		if($retThumb){ #error_log("http://vimeo.com/api/v2/video/".$vClip[0].".php");
 			if(@$vimData=file_get_contents("http://vimeo.com/api/v2/video/".$vClip[0].".php")){
-				$hash = unserialize($vimData);
+				$hash = unserialize($vimData,['allowed_classes'=>false]);
 				#error_log('vimeo thumb: '.$hash[0]["thumbnail_large"]);
             if(strpos($hash[0]["thumbnail_large"],'.jpg')===false){$hash[0]["thumbnail_large"].='.jpg';}
 				$cpFiles=array('vimeo',$hash[0]["thumbnail_large"],'vm_'.basename($hash[0]["thumbnail_large"]));
@@ -3228,7 +3220,7 @@ function prepActionLink($rID=0,$action="",$ret="",$title="",$ignoreAltRef=0,$cat
 					#$mTitle=stringToDecimals(str_replace("'","",str_replace('"',"",convertFromHTML($mRow['title'],'UTF-8'))));//assume media titles are always UTF-8
 					//11-25-24 SMEI - adding multi-streams check for store purchases
                if(!empty($mRow['multiStreams']) && intval($actions[3]??0)>0){
-                  $mStreams=unserialize($mRow['multiStreams']);
+                  $mStreams=unserialize($mRow['multiStreams'],['allowed_classes'=>false]);
                   foreach($mStreams as $mStream){
                      if($mStream['rID']==$actions[3]){
                         $mTitle=str_replace("'","",str_replace('"',"",$mStream['title'])); //WHY USE convertFromHTML? - messes up special symbols like ®
@@ -3450,7 +3442,7 @@ function directAccessCk($ckType,$table="",$skipApproved=0,$altColumn=0){//error_
 							case 'galleryJS': return "\n lnks=$(\".dirLnkGallery\");if(lnks.length){Shadowbox.setup(lnks,{gallery:'directLinkGallery',slideshowDelay:".(@$_SESSION['masterPrefs']['galleryPause']?$_SESSION['masterPrefs']['galleryPause']:4).",continuous:true});gal=$('#dirLnkGalleryDiv a');Shadowbox.open(gal[0]);}\n"; break;
 							case 'galleryHTML':
 								@$gRow=processDB('assoc',$gRes);
-								$gallery=unserialize($gRow["galleryData"]);
+								$gallery=unserialize($gRow["galleryData"],['allowed_classes'=>false]);
 								//setup gallery items - get all of the images for the photo gallery
 								$gHTML='<div style="display:none;" id="dirLnkGalleryDiv">'."\n";
 								foreach($gallery as $item){
@@ -3496,7 +3488,7 @@ function directAccessCk($ckType,$table="",$skipApproved=0,$altColumn=0){//error_
 							return "\nalert('Sorry, the requested media could not be played.');";
 						}
 						//next, make sure the requested video actually appears in this order
-						$mpItems=unserialize($mpRow['items']); $mpFound=0; $mpAccessDays=$_SESSION['masterPrefs']['streamAccessDays'];
+						$mpItems=unserialize($mpRow['items'],['allowed_classes'=>false]); $mpFound=0; $mpAccessDays=$_SESSION['masterPrefs']['streamAccessDays'];
 						foreach($mpItems as $mpItem){
                      if($mpItem['id']==$mID){$mpFound=1;$mpAccessDays=$mpItem['streamAccessDays'];break;}
                   }
@@ -3529,7 +3521,7 @@ function directAccessCk($ckType,$table="",$skipApproved=0,$altColumn=0){//error_
                   if($_SESSION['sitePanels'][$table]['loginReq'] && ($mRow['loginReq']||$mRow['acctID']) && $qstr[3]!='bps'){if(!acctFileAccessCheck($mRow['acctID'],"media")){return;}}
 						#$mTitle=str_replace("'","",str_replace('"',"",convertFromHTML($mRow['title'],'UTF-8'))); //assume media titles are always UTF-8
 						if(!empty($mRow['multiStreams']) && intval($qstr[3]??0)>0){
-                     $mStreams=unserialize($mRow['multiStreams']);
+                     $mStreams=unserialize($mRow['multiStreams'],['allowed_classes'=>false]);
                      foreach($mStreams as $mStream){
                         if($mStream['rID']==$qstr[3]){
                            $mTitle=str_replace("'","",str_replace('"',"",$mStream['title'])); //WHY USE convertFromHTML? - messes up special symbols like ®
@@ -3651,7 +3643,7 @@ function directAccessCk($ckType,$table="",$skipApproved=0,$altColumn=0){//error_
 						}
 						//8-28-21 DBH - check for record with multiple remote files and select the appropriate file
 						if($fSrcData[1]){//tilda separates the rID value for the file we want from the column name in a multiple file column
-							$dl=unserialize($fRow[$fSrcData[0]?$fSrcData[0]:'multiFiles']);//assume the column name is multiFiles if no col name was provided
+							$dl=unserialize($fRow[$fSrcData[0]?$fSrcData[0]:'multiFiles'],['allowed_classes'=>false]);//assume the column name is multiFiles if no col name was provided
 							foreach($dl as $d){#errorLogArray($d);
 								if($d['rID']==$fSrcData[1]){
 									$dlSrc=trim($d['url']);
@@ -3817,8 +3809,8 @@ function setupGalleries($step=0,$table='_gallery_uploads',$gID=0,$genImgs=0,$sgl
 			while($gRow=processDB('assoc',$gRes)){$gRowCt++;
 				$gEleID=$table.(!$gAllRecs?$gRow['id']:$gID);
 				if(!$gAllRecs||$gRowCt==1){$gHTML.='<div style="display:none;" id="gal_'.$gEleID.'Div">'."\n";}
-				#if(!$gAllRecs){$gallery=unserialize($gRow["galleryData"]);}else{$gallery=array(array('image'=>$gRow['myimg_1'],'title'=>($gRow['title']?$gRow['title']:$gRow['description'])));}
-				$gallery=!$gAllRecs?unserialize($gRow["galleryData"]):array(array('image'=>$gRow['myimg_1'],'title'=>($gRow['title']?$gRow['title']:$gRow['description'])));
+				#if(!$gAllRecs){$gallery=unserialize($gRow["galleryData"],['allowed_classes'=>false]);}else{$gallery=array(array('image'=>$gRow['myimg_1'],'title'=>($gRow['title']?$gRow['title']:$gRow['description'])));}
+				$gallery=!$gAllRecs?unserialize($gRow["galleryData"],['allowed_classes'=>false]):array(array('image'=>$gRow['myimg_1'],'title'=>($gRow['title']?$gRow['title']:$gRow['description'])));
             if($ordByTitle){$gallery=gallerySortByTitle($gallery);} //added 3-3-25 for NFI
             //setup gallery items - get all of the images for the photo gallery
 				foreach($gallery as $item){
@@ -3916,7 +3908,7 @@ function em_add_part_to_array($obj, $partno, & $part_array) {# errorLogArray($ob
 	curl_setopt($ch, CURLOPT_URL, $goURL); // set URL and other appropriate options
 	curl_setopt($ch, CURLOPT_HEADER, 0);
 	curl_exec($ch); // grab URL and pass it to the browser
-	curl_close($ch); // close cURL resource, and free up system resources
+	#curl_close($ch); // close cURL resource, and free up system resources
 }*/
 
 function basicCurlCall($goURL,$retString=0,$noWait=0){
@@ -3926,7 +3918,7 @@ function basicCurlCall($goURL,$retString=0,$noWait=0){
 	if($noWait){curl_setopt($ch, CURLOPT_TIMEOUT_MS, 10);} //this is intended to make this call asyncronous by timing out instead of waiting for a response - 1/13/23 TLCHR
 	if($retString){curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);} //call data will be returned as a string rather than direct output
    $response = curl_exec($ch); // grab URL and pass it to the browser
-	curl_close($ch); // close cURL resource, and free up system resources
+	#curl_close($ch); // close cURL resource, and free up system resources
 	if($retString){return $response;}
 }
 
@@ -5182,7 +5174,7 @@ function checkValidURL($url,$altCk=0){ //NO PAIN used to validate all record URL
       curl_setopt($handle, CURLOPT_RETURNTRANSFER, TRUE);
       $response = curl_exec($handle);
       $httpCode = curl_getinfo($handle, CURLINFO_HTTP_CODE);
-      curl_close($handle);
+      #curl_close($handle);
       return $httpCode!=404?1:0;
    }else{
       //Create a stream context with "ignore_errors" set to true

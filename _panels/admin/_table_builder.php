@@ -38,7 +38,7 @@ function recordEdit($getData){ $returnData='';
 		#print dbInputGroupSetup(array('title'=>'General Setup','closed'=>0,'groupToggle'=>1,'html'=>$HTMLinput));
 		#ob_start();
 		
-		$tblData=$recordID&&$row['tblData']?unserialize($row['tblData']):array();
+		$tblData=$recordID&&$row['tblData']?unserialize($row['tblData'],['allowed_classes'=>false]):array();
 		$tblCols=$recordID&&$row['tbl_cols']?$row['tbl_cols']:2;
 		$tblRows=$recordID&&$row['tbl_rows']?$row['tbl_rows']:1;
 		?>

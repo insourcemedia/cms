@@ -34,12 +34,12 @@ ob_start(); ?>
 					//currently possible item types: "physical","download","stream","donation" -> NOTE that we ONLY show these instructions or links when order pmtStatus is auth or sale
 					#@$oRow=processDB('queryAssoc',("SELECT `items`,`pmtStatus`,`acctID` FROM `_estore_transactions` WHERE `orderID`='".$orderID."' LIMIT 1"));
 					$oRow=processDB('queryAssoc',"SELECT * FROM `_estore_transactions` WHERE `orderID`='".$orderID."' LIMIT 1");
-					$oItems=unserialize($oRow['items']); $itmTypes=array(); $mediaHTML=""; $fileHTML=""; $memHTML="";
+					$oItems=unserialize($oRow['items'],['allowed_classes'=>false]); $itmTypes=array(); $mediaHTML=""; $fileHTML=""; $memHTML="";
 					foreach($oItems as $oItem){ //first populate the $itmTypes array
 						if(!in_array($oItem['itemType'],$itmTypes)){$itmTypes[]=$oItem['itemType'];}
 					}
                //retrieve payment values for possible use below
-					$costs=unserialize($oRow['costs']);
+					$costs=unserialize($oRow['costs'],['allowed_classes'=>false]);
                $shipTotal=$costs['shipTotal']?number_format(($costs['shipTotal']+($costs['shipSalesTaxEmbed']?$costs['shipSalesTax']:0)),2,'.',''):0;
                $taxTotal=($costs['salesTax']+(!$costs['shipSalesTaxEmbed']?$costs['shipSalesTax']:0))>0?number_format(($costs['salesTax']+(!$costs['shipSalesTaxEmbed']?$costs['shipSalesTax']:0)),2,'.',''):0;
                $discountTotal=number_format(($costs['bulkDiscount']+$costs['promoDiscount']+$costs['autoPromoDiscount']),2,'.','');

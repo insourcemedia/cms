@@ -57,7 +57,7 @@ if(strpos($_SERVER['PHP_SELF'],'gallery.php')!==false || !empty($gInitID)){
          $altDbOpen=accessData('altTableDbCheck','connect',$tbl);
 			$tRow=processDB('queryAssoc',"SELECT * FROM `".escapeString($tbl)."` WHERE `id`='".intval($id)."' LIMIT 1");
          if($altDbOpen){connectDB();$altDbOpen=0;}
-			$gallery=!empty($tRow["galleryData"])?unserialize($tRow["galleryData"]):array(); $tInc=0;
+			$gallery=!empty($tRow["galleryData"])?unserialize($tRow["galleryData"],['allowed_classes'=>false]):array(); $tInc=0;
 
          //JSD MODS - if a video clip is avialable add it to the gallery items
 			if(!empty($tRow['libfile_media_thumb']) && !empty($tRow['myimg_media_thumb_src'])){

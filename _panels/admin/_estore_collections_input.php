@@ -42,7 +42,7 @@ switch($route){
 			$siRes=processDB('query',"SELECT `id`,`title` FROM `_estore_items`"); # WHERE `itemType`='stream' AND `memAcctReq`='0'
 			while($siRow=processDB('assoc',$siRes)){$GLOBALS['allStoreItems']['_'.$siRow['id']]=$siRow['title'];}
 		}
-		$tbStoreHTML=""; $tbStoreItems=$row[$dstCol]?unserialize($row[$dstCol]):array(); 
+		$tbStoreHTML=""; $tbStoreItems=$row[$dstCol]?unserialize($row[$dstCol],['allowed_classes'=>false]):array(); 
 		foreach($tbStoreItems as $tbStoreItem){
 			if($GLOBALS['allStoreItems']['_'.$tbStoreItem['recID']]){
 				$tbStoreHTML.='<li style="padding:3px;"><a class="bodySmallHot" style="text-decoration:none;font-weight:normal;" href="javascript:void(0);" onclick="'.
@@ -98,7 +98,7 @@ switch($route){
                     <!--form input lines will be added here-->
                     <?php
                     if($recordID && @$row[$dstCol] && $row[$dstCol]!='a:0:{}'){
-                        $gallery=unserialize($row[$dstCol]);
+                        $gallery=unserialize($row[$dstCol],['allowed_classes'=>false]);
                         $rCt=count($gallery);
                         $newRow=1;
                         $route='display';
@@ -217,7 +217,7 @@ switch($route){
         <td align="left" class="bodyPlain" style="color:#41556c;"><?php print $rRow['title']; ?></td>
         <td align="center">
         	<?php if($rRow[$srcCol]){ //in the source, the gallery is only for image display
-				$gallery=unserialize($rRow[$srcCol]);
+				$gallery=unserialize($rRow[$srcCol],['allowed_classes'=>false]);
 				foreach($gallery as $item){if(@$item['image']){$firstImg=$item['image'];break;}}
 				print $firstImg?'<a href="'.imageOutput(array('src'=>$firstImg,'output'=>'screenPop','closeBtn'=>1)).'" class="bodySmallHot">'.imageOutput(array('src'=>$firstImg,'output'=>'thumbImg')).'</a>':'--';
 			}

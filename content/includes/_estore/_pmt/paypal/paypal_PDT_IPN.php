@@ -210,10 +210,10 @@ if($ppAlt=='form'){ //process form builder payment submissions
 							//get details for the new order record based on the original order record - NOTE that we assume the basic parameters of the membership cannot be changed after the initial purchase
 							@$oRow=processDB('queryAssoc',"SELECT * FROM `_estore_transactions` WHERE `orderID`='".$ppArray['rp_invoice_id']."' LIMIT 1");
 							if(!@$oRow){$oRow=array();}
-							$billing=$oRow?unserialize($oRow['billing']):($uRow['billing']?$uRow['billing']:array());
-							$costs=$oRow?unserialize($oRow['costs']):array();
+							$billing=$oRow?unserialize($oRow['billing'],['allowed_classes'=>false]):($uRow['billing']?$uRow['billing']:array());
+							$costs=$oRow?unserialize($oRow['costs'],['allowed_classes'=>false]):array();
 							//extract the itemMembership item from the original transaction record, and update it for the current transaction
-							$oItems=$oRow?unserialize($oRow['items']):array();
+							$oItems=$oRow?unserialize($oRow['items'],['allowed_classes'=>false]):array();
 							$oItems['itemMembership']['price']=$oItems['itemMembership']['itemTotal']=$ppArray['amount']; //update the item price with the current amount returned by paypal
 							$oItems['itemMembership']['addMonths']=$addMonths;
 							$oItems['itemMembership']['cID']=time();

@@ -167,7 +167,7 @@ function setupNavArray($sitemap="",$includeHidden=0,$navDispCol=""){ //$navDispC
 	
 	//if reverseTopNav==1, we need to reverse the order of the top nav - this happens when the top nav is right aligned
 	if(accessData('structure','reverseTopNav')==1 && !$navReversed){$navReversed=1;$navArray=array_reverse($navArray);}
-	#errorLogArray($navArray); #print_r($navArray);exit;
+	#errorLogArray($navArray); exit; #print_r($navArray);
 }
 
 //function to add individual nav sub-items to the $navArray
@@ -186,8 +186,21 @@ function addSubNavItem($curTop,$nvt,$act,$tgt,$rID,$ttl,$stp){ #addSubNavItem($c
 	if($pDepth<$prevDepth){for($i=$prevDepth;$i>$pDepth;$i--){unset($depthTrack['_'.$i]);}}
 	//add current subpage data - subnav array entries are: title, action, target, id, title, tStamp
 	$depthTrack['_'.$pDepth]=$depthTrack['_'.$pDepth]?($depthTrack['_'.$pDepth]+1):($pDepth==2?8:6);
-	$evalStr="\$navArray[\$curTop]"; for($i=2;$i<=$pDepth;$i++){$evalStr.='['.$depthTrack['_'.$i].']';}
-	eval($evalStr."=array(\$nvt,\$act,\$tgt,\$rID,\$ttl,\$stp);"); #errorLog
+	#$evalStr="\$navArray[\$curTop]"; for($i=2;$i<=$pDepth;$i++){$evalStr.='['.$depthTrack['_'.$i].']';}
+	#eval($evalStr."=array(\$nvt,\$act,\$tgt,\$rID,\$ttl,\$stp);"); 
+   //12-18-26 updated to remove eval() usage
+   if(!isset($navArray[$curTop])){$navArray[$curTop]=[];}
+   //1. Point a reference directly to the original array
+   $curNavItm = &$navArray[$curTop];
+   //2. Walk down each key by reference
+   for($i=2;$i<=$pDepth;$i++){
+      if(!isset($curNavItm[$depthTrack['_'.$i]])){$curNavItm[$depthTrack['_'.$i]]=[];}
+      $curNavItm = &$curNavItm[$depthTrack['_'.$i]];
+   }
+   //3. Update the final target location (permanently updates $data)
+   $curNavItm = array($nvt,$act,$tgt,$rID,$ttl,$stp);
+   //4. Always unset the reference afterward so future loops don't accidentally overwrite $data
+   unset($curNavItm);
 }
 
 
@@ -650,7 +663,7 @@ function setupFootPages(){
 	
 	$ftRes=processDB('query',"SELECT * FROM `_site_setup` WHERE `name`='footer_pages' LIMIT 1");
 	$ftRow=processDB('assoc',$ftRes);
-	$ftPages=$ftRow['prefs']?unserialize($ftRow['prefs']):array();
+	$ftPages=$ftRow['prefs']?unserialize($ftRow['prefs'],['allowed_classes'=>false]):array();
 	$ftPgHTML="";
 	foreach($ftPages as $ftPg){
 		if($ftPg['approved'] && $rawNavData['_'.$ftPg['pID']]['approved']){
@@ -841,7 +854,7 @@ function setupShopNav($mobileSetup=0){
 			$liveNav=$sCat && is_array($scRow) && $scRow['toggle']==1?1:0;
 		}elseif($row['deptNav']){//NOTE - THESE ARE ONLY ZUBAZ BRANDED ITEM DEPARTMENTS
 			//IF there is content setup for this page, then link to the content page, otherwise link to show all associated departments - or first department
-			$myDepts=$row['dispDepts']?unserialize($row['dispDepts']):array();
+			$myDepts=$row['dispDepts']?unserialize($row['dispDepts'],['allowed_classes'=>false]):array();
 			#$linkURL=$row['action']?prepActionLink($row['id'],$row["action"],'href'):($myDepts?'/estore?department='.urlPrepString(implode('|',$myDepts)):'#'); ##	WORK OUT NEW CODE TO SHOW MULTIPLE DEPARTMENTS USING PIPE CHARACTER IN THE URL & LIMIT DEPT SELECT DISPLAY ##
 			#$linkURL=$row['action']?prepActionLink($row['id'],$row["action"],'href'):($myDepts?'/estore?department='.urlPrepString($myDepts[0]):'#');
 			#$linkURL=$row['action']?prepActionLink($row['id'],$row["action"],'href'):($myDepts?'/estore/zubaz/department/'.urlPrepString($myDepts[0]):'#');
@@ -883,7 +896,7 @@ function setupShopNav($mobileSetup=0){
 				$subnavLinks[]=array('title'=>$row2['title'],'lookupURL'=>'/estore/'.$row2['lookupURL']);
 			}
 		}elseif($row['deptNav'] && $row['dispDepts']){
-			$myDepts=unserialize($row['dispDepts']);
+			$myDepts=unserialize($row['dispDepts'],['allowed_classes'=>false]);
 			foreach($myDepts as $dept){
 				$subnavLinks[]=array('title'=>$dept,'lookupURL'=>'/estore/zubaz/department/'.urlPrepString($dept));
 			}

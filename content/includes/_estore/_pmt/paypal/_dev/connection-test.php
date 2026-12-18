@@ -48,7 +48,7 @@ if(curl_errno($ch)){
 }
 
 //closing the curl
-curl_close($ch);
+#curl_close($ch);
 
 
 

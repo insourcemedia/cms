@@ -32,7 +32,7 @@ if($prc=='subGo'){
 			$wRow=$wRows[$wItmCkID]; $wRowCt++; $itmLink=prepActionLink($wRow['id'],'html|_estore_items',"href",urlPrepString($wRow['title']));
 			$wItmInv=$wRow['inventory'];
 			if($wItmOpt && $wRow['invArray']){
-				$itemOpts=unserialize($wRow['invArray']);
+				$itemOpts=unserialize($wRow['invArray'],['allowed_classes'=>false]);
 				$wItmInv=intval($itemOpts[$wItmOpt]);
 			}
 			$GLOBALS['Message'].="\n\n".$wRow['title'].($wItmOpt?' -- '.($wRow['optsTitle']?$wRow['optsTitle']:$_SESSION['masterPrefs']['itemOptsTitle']).': '.$wItmOpt:'');

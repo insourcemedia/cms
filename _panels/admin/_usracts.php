@@ -342,7 +342,7 @@ function recordEdit($getData){ $returnData='';
 			//saved admin payment use data
 			/*if($row['apmt'] && $maPswd){
 				$apmtTxt="";
-				$apmt=unserialize(decryptData(accessData('encstr'),$row['apmt']));
+				$apmt=unserialize(decryptData(accessData('encstr'),$row['apmt']),['allowed_classes'=>false]);
 				foreach($apmt as $k => $v){$apmtTxt.=($apmtTxt?'<br />':'').$k.': '.sslDecode($v,$maPswd);}
 				print dbDisplayOnlySetup(array('title'=>'Admin Pmt Data','defText'=>$apmtTxt));
 			}*/

@@ -88,7 +88,7 @@ function recordEdit($getData){ $returnData='';
 		$GLOBALS['type__myimg_play']='VARCHAR(255)';
 		$GLOBALS['db__myimg_play']="";
 		if($GLOBALS['db__galleryData']){
-			$gallery=unserialize($GLOBALS['db__galleryData']);
+			$gallery=unserialize($GLOBALS['db__galleryData'],['allowed_classes'=>false]);
 			foreach($gallery as $item){if(@$item['image']){$GLOBALS['db__myimg_play']=generateAssetImg($item['image']);break;}}
 		}
 		//process file uploads - create an array of sub-arrays with file upload instructions
@@ -259,7 +259,7 @@ function recordsDisplay($getData){ $returnData='';
 
 		if(@$customProcess){$returnData.=customRecordsDisplay('content_pre_images');}
 
-		$gallery=unserialize($row['galleryData']);
+		$gallery=unserialize($row['galleryData'],['allowed_classes'=>false]);
 		foreach($gallery as $item){if(@$item['image']){$dispImg=$item['image'];if(!$_SESSION['sitePanels'][$curPanel]['lastImgThumb']){break;}}}
 		$returnData.=filePreviewDisplay($dispImg,1,array('caption'=>'1 of '.count($gallery)));
 		#$returnData.=cellDisplay(array('data'=>count($gallery),'showNone'=>1,'class'=>'bodySmallBold','useGray'=>1));

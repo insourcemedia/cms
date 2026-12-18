@@ -385,7 +385,7 @@
 			  error_log('pp curl_error_msg='.curl_error($ch));
 		}else{ #error_log('close curl');
 			 //closing the curl
-		  	curl_close($ch);
+		  	#curl_close($ch);
 		}
 
 		return $nvpResArray;

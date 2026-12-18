@@ -14,7 +14,7 @@ if(!empty($reqVars['cart_origin'])){
       $prod=explode(':',$prod); $itmOpt="";
       if($mProd=processDB('queryAssoc',"SELECT * FROM `_estore_items` WHERE (`itemNum`='".escapeString($prod[0])."' OR `invArray` LIKE '%:\"".escapeString($prod[0])."\";s:%') AND `approved`='1' LIMIT 1")){ //could add invArray search for itemNum for multi option items
          if($mProd['invType']=='multiple' && $mProd['invArray']){
-            $itemOpts=unserialize($mProd['invArray']);
+            $itemOpts=unserialize($mProd['invArray'],['allowed_classes'=>false]);
             foreach($itemOpts as $t=>$i){
                if($i['itemNum']==$prod[0]){$itmOpt=$t;break;}
             }

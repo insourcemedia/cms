@@ -91,7 +91,7 @@ switch($route){
                //read in any current records
                if($recordID){
                   $rLn=0;
-                  $invOpts=$row[$optCol]?unserialize($row[$optCol]):array();
+                  $invOpts=$row[$optCol]?unserialize($row[$optCol],['allowed_classes'=>false]):array();
                   $rCt=count($invOpts);
                   foreach($invOpts as $item){
                      $rLn++;
@@ -210,7 +210,7 @@ switch($route){
 	break;
 	case 'panel': //used for control panel display
    case 'panelDisplay':
-		$optHTML=""; $tbPages=$row[$optCol]?unserialize($row[$optCol]):array(); 
+		$optHTML=""; $tbPages=$row[$optCol]?unserialize($row[$optCol],['allowed_classes'=>false]):array(); 
 		foreach($tbPages as $tbPage){
 			if($_SESSION[$optPfx.'AllRows']['_'.$tbPage['recID']]){
             $optHTML.='<li style="margin-bottom:8px;">'.$_SESSION[$optPfx.'AllRows']['_'.$tbPage['recID']][$ttlCol].

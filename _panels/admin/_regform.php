@@ -21,7 +21,7 @@ function displaySetup(){
 	//update the prefs if requested
 	if(strip_tags($_REQUEST["updatePrefs"])){
 		//get saved values for the current site setup prefs and setup new pref values array
-		$prevRow=processDB('assoc',$prevRes); $prevPrefs=unserialize($prevRow['prefs']); $prefValues=array();
+		$prevRow=processDB('assoc',$prevRes); $prevPrefs=unserialize($prevRow['prefs'],['allowed_classes'=>false]); $prefValues=array();
 		//now clean all sent values - NOTE we'll need to make an exception here if we're ever handling any HTML
 		#$value,$quoteMe=0,$escapeMe=0,$dontFixChars=0,$noHTMLencode=0,$stripTags=0,$keepSafeTags=0
 		foreach($_REQUEST as $key => $val){
@@ -39,7 +39,7 @@ function displaySetup(){
 	}
 	//get the existing site setup data - or add this row to the _site_setup if it doesn't yet exist
 	$pRes=processDB('query',"SELECT `prefs` FROM `_site_setup` WHERE `name`='".$regTable."' LIMIT 1");
-	if(processDB('rowCt',$pRes)>0){$pRow=processDB('assoc',$pRes);$prefs=unserialize($pRow['prefs']);}else{$prefs=array();}
+	if(processDB('rowCt',$pRes)>0){$pRow=processDB('assoc',$pRes);$prefs=unserialize($pRow['prefs'],['allowed_classes'=>false]);}else{$prefs=array();}
 	//setup start and stop date values - saved dates or today if none are available
 	$startDate=$prefs['startDate']?strtotime($prefs['startDate']):time();
 	$dateList['month3']=date("n",$startDate);

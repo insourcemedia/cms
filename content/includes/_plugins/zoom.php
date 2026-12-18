@@ -94,7 +94,7 @@ function zoomProcess($rt="",$args=array()){
             curl_setopt($ch, CURLOPT_FILE, $fp); // write curl response to file
             curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
             curl_exec($ch); 
-            curl_close($ch);
+            #curl_close($ch);
             fclose($fp);
             $retVids[]=$relPath;
             //if S3 storage is requested, the video should be moved to the specified AWS location and the local video deleted

@@ -74,7 +74,7 @@ function twilioSubToggle($dir="",$num="",$msg=""){#error_log('twilioSubToggle, d
    if($_SESSION['masterPrefs']['txtMsgConfirmations']){ //update store orders
       @$oRes=processDB("query","SELECT `id`,`orderPrefs` FROM `_estore_transactions` WHERE (".$oNumCkStr.")"); #error_log("SELECT `id`,`orderPrefs` FROM `_estore_transactions` WHERE (".$oNumCkStr.")");
       while(@$oRow=processDB("assoc",$oRes)){#error_log($oRow['orderPrefs']);
-         $prefs=unserialize($oRow['orderPrefs']);#errorLogArray($prefs);
+         $prefs=unserialize($oRow['orderPrefs'],['allowed_classes'=>false]);#errorLogArray($prefs);
          $prefs['textAlerts']=$dir=='add'?'yes':'no';
          $oRes2=processDB("query","UPDATE `_estore_transactions` SET `orderPrefs`='".escapeString(serialize($prefs))."' WHERE `id`='".$oRow['id']."'");
       }

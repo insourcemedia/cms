@@ -15,7 +15,7 @@ function uspsCurlCall($str){
     $ats = curl_exec($ch);
     
     // close curl resource, and free up system resources
-    curl_close($ch);
+    #curl_close($ch);
     $xmlParser = new xmlparse();
     $array = $xmlParser->GetXMLTree($ats); #errorLogArray($array);
     

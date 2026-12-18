@@ -31,7 +31,7 @@ switch($route){
 				#print dbFieldSetup(array('title'=>'Number of Eligible Items','DBcol'=>'itemCt','size'=>5,'isInt'=>1,'validate'=>1));
 				#if($_SESSION['masterPrefs']['bulkCostDiscounts']){print dbFieldSetup(array('title'=>'Cost Discount %','note'=>"whole numbers only&nbsp;<br />don't include %",'DBcol'=>'costDiscount','size'=>5,'isInt'=>1,'validate'=>1));}
 				if($recordID && @$row["bulkArray"] && $row["bulkArray"]!='a:0:{}'){
-                    $bulkOpts=unserialize($row["bulkArray"]);
+                    $bulkOpts=unserialize($row["bulkArray"],['allowed_classes'=>false]);
                     $rCt=count($bulkOpts);
                     $newRow=1;
                     $route='display';

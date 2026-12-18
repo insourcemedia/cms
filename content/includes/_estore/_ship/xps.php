@@ -44,7 +44,7 @@ if($xpsMethod=='api'){
          $res=processDB('query',$q);
          while($row=processDB('assoc',$res)){
             //unpack the shipping data
-            $shipping=$row['shipping']?unserialize($row['shipping']):array(); 
+            $shipping=$row['shipping']?unserialize($row['shipping'],['allowed_classes'=>false]):array(); 
             $shipping=array_merge(array('name'=>$shipping['firstName'].' '.$shipping['lastName']),$shipping); unset($shipping['firstName']); unset($shipping['lastName']); //combine names for display
             $shipAddress=explode("\r\n",$shipping['address']);
            //update destination countries - THIS MUST BE 2 DIGIT COUNTRY CODE - if not US, then lookup the 2 digit country code
@@ -52,7 +52,7 @@ if($xpsMethod=='api'){
             if(!@$shipCountry || $shipCountry=="United States" || $shipCountry=="USA" || $shipCountry=="US"){$shipCountry="US";}
             else{$cCodes=selectLists('','countryCodes','','retarray',0); $shipCountry=array_search($shipCountry,$cCodes);}
             //unpack the billing data
-            $billing=$row['billing']?unserialize($row['billing']):array(); 
+            $billing=$row['billing']?unserialize($row['billing'],['allowed_classes'=>false]):array(); 
             $billing=array_merge(array('name'=>$billing['firstName'].' '.$billing['lastName']),$billing); unset($billing['firstName']); unset($billing['lastName']); //combine names for display
             $billAddress=explode("\r\n",$billing['address']);
             //update destination countries - THIS MUST BE 2 DIGIT COUNTRY CODE - if not US, then lookup the 2 digit country code
@@ -61,8 +61,8 @@ if($xpsMethod=='api'){
             else{$cCodes=selectLists('','countryCodes','','retarray',0); $billCountry=array_search($billCountry,$cCodes);}
            
             //gather and unserialize relevant information for this order
-            $costs=$row['costs']?unserialize($row['costs']):array(); //unpack the costs data
-            $items=$row['items']?unserialize($row['items']):array(); //unpack the item data
+            $costs=$row['costs']?unserialize($row['costs'],['allowed_classes'=>false]):array(); //unpack the costs data
+            $items=$row['items']?unserialize($row['items'],['allowed_classes'=>false]):array(); //unpack the item data
             
             //setup items array
             $sendItems=array();
@@ -114,7 +114,7 @@ if($xpsMethod=='api'){
          if($row=processDB('queryAssoc',"SELECT * FROM `_estore_transactions` WHERE `id`='".$oID."' LIMIT 1")){
             //update shipping address in order to match address actually used for shipment
             if(@$_POST['receiver'] && @$_POST['receiver']['name']){ #error_log('XPS shipping info received');
-               $shipData=unserialize($row['shipping']); $shipUpdate=0;
+               $shipData=unserialize($row['shipping'],['allowed_classes'=>false]); $shipUpdate=0;
                foreach($shipData as $k => $v){
                   $ck=$k=='address'?'address1':$k;
                   if($_POST['receiver'][$ck]){$shipData[$k]=$_POST['receiver'][$ck];$shipUpdate=1;/*error_log('XPS ship item found, trigger update');*/}

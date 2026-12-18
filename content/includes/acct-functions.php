@@ -97,8 +97,8 @@ function sessionAcctSetup($uRow,$pswd="",$noEncPswd=0,$rt="",$ajax=0){#error_log
 	if(@$_SESSION['cart']){$_SESSION['cart']['uid']=$uRow['id'];}
 	//reset the usract array with saved account values
 	$_SESSION['usract']=array('loginPages'=>$uRow['approved']?1:0,'pswd'=>$pswd?($noEncPswd?$pswd:encryptData(accessData('encstr'),$pswd,1)):'','gatewayOrderData'=>$gatewayOrderData);
-	$_SESSION['usract']['billing']=$uRow['billing']?unserialize($uRow['billing']):array();
-	$_SESSION['usract']['shipping']=$uRow['shipping']?unserialize($uRow['shipping']):array();   
+	$_SESSION['usract']['billing']=$uRow['billing']?unserialize($uRow['billing'],['allowed_classes'=>false]):array();
+	$_SESSION['usract']['shipping']=$uRow['shipping']?unserialize($uRow['shipping'],['allowed_classes'=>false]):array();   
 	foreach($uRow as $k => $v){if(strpos('statusMsgSent txnID cart pmt pswd shipping billing',$k)===false){$_SESSION['usract'][$k]=$v;}}
 	//record whether or not the master account password was used to access this account - may influence some options shown in the account - mstPwdUsd value is set in account.php login process
 	$_SESSION['usract']['masterPswdUsed']=$pswd=='mstPwdUsd'||$pswd==encryptData(accessData('encstr'),'mstPwdUsd',1)?1:0;

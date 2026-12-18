@@ -388,10 +388,10 @@ function fbRetrieveSubmission($rt='edit'){#error_log('fbRetrieveSubmission, rt: 
             $rData['data']=decryptData(accessData('encstr'),$rData['data'],0,($pData['encryptCipher']??"")); //3-27-26 SMEI - added for custom (not sitewide) encryption cipher usage
          }
 			//create an array of answer data based NOT on the current form ordering ($fbID) BUT rather on the individual input rID so we're sure to match data with inputs
-			$savedData=unserialize($rData['data']); if(empty($savedData)){$savedData=array();}
+			$savedData=unserialize($rData['data'],['allowed_classes'=>false]); if(empty($savedData)){$savedData=array();}
          if($rt=='retData'){return $savedData;}
 			//populate the $submitData array for post submission payment setup - needed to populate the receipt and alert emails
-			if($rt=='pmtpost' && !$submitData){$submitData=unserialize($rData['data']);}
+			if($rt=='pmtpost' && !$submitData){$submitData=unserialize($rData['data'],['allowed_classes'=>false]);}
 			foreach($savedData as $fbID => $fbSaved){ #error_log('saved fbID: '.$fbID.', saved rID: '.$fbSaved['rID'].', saved ans: '.$fbSaved['a'][0]);
 				$savedAssocByID[$fbSaved['rID'].'_']=$fbSaved;
 				$savedAssocByID[$fbSaved['rID'].'_']['fbID']=$fbID;//retain original fbID for possible use below in finding and setting up replicated content
@@ -445,7 +445,7 @@ function fbRetrieveSubmission($rt='edit'){#error_log('fbRetrieveSubmission, rt: 
 
 function fbSetupInputsByID($fInputs=array()){
    global $pData;
-   $formInputs=!empty($fInputs)?$fInputs:unserialize($pData['formInputs']);
+   $formInputs=!empty($fInputs)?$fInputs:unserialize($pData['formInputs'],['allowed_classes'=>false]);
    $fInputsByID=array(); foreach($formInputs as $k => $v){$fInputsByID['_'.$v['rID']]=$v;}
    return $fInputsByID;
 }
@@ -778,7 +778,7 @@ function fbSurveyResultsHTML($isPDF=0){#error_log('fbSurveyResultsHTML'); ## SIM
 	$svGraph=!$pData['surveyResGraph']?'':(stripos($pData['surveyResGraph'],'Before')!==false?'before':(stripos($pData['surveyResGraph'],'After')!==false?'after':''));
 	if($svGraph=='before'){$gpCt++;} //increment the group count if a graph will be prepended to the front-end of the results divs - graph will be set up below
 	//create array of all scored survey questions and the answers given - both text and weight. 
-	$svGroups=unserialize($pData['surveyGroups']); 
+	$svGroups=unserialize($pData['surveyGroups'],['allowed_classes'=>false]); 
 	$gpTotal=count($svGroups);
 	//NOTE - we are only going on SAVED DATA for answer values AND score groups, not current fInputs, in case the survey has been modified since this submission
 	foreach($submitData as $sd){
@@ -1065,7 +1065,7 @@ else{
 		elseif($altPgDbOpen){connectDB();}$altPgDbOpen=0;
 	}
 
-	$fInputs=!$pData['formInputs']?array():unserialize($pData['formInputs']); //unserialize the form input data
+	$fInputs=!$pData['formInputs']?array():unserialize($pData['formInputs'],['allowed_classes'=>false]); //unserialize the form input data
    #error_log('frPwd: '.$frPwd.', fPwd: '.$fPwd);
 	$submitTitle=$fbSubmitTitle?$fbSubmitTitle:($pData['submitTitle']?$pData['submitTitle']:($frPwd||$fPwd?($pData['resubmitTitle']?$pData['resubmitTitle']:'Resubmit'):'Submit')); //submit button title - may be updated when draft saved forms are reloaded below
 	//reset the submitData and uniqueData arrays for populating below - these arrays may be pre-populated above in some cases during the pDataInitSetup step in _fb_custom.php scripts - setup for NFI employee portal
@@ -1738,7 +1738,7 @@ else{
 					$quizScore=explode('|',$reqVars['fbQuizScore']);
 					$alert.='<p class="fbSuccessAlert"><strong>Your score: '.$quizScore[2].'% ('.$quizScore[1].' of '.$quizScore[0].' correct)</strong></p>';
 				}
-				#$quizScore=unserialize($rData['unique']); $quizScore=explode('|',$quizScore['quizScore']);
+				#$quizScore=unserialize($rData['unique'],['allowed_classes'=>false]); $quizScore=explode('|',$quizScore['quizScore']);
 				#$introHTML.='<h3 class="fbQuizScore">Quiz Score: '.$quizScore[2].'% ('.$quizScore[1].' of '.$quizScore[0].' correct)</h3>';
 				
 				//if the user is allowed to modify this submission later, show the access code
@@ -2087,7 +2087,7 @@ else{
 			
 			//include correct answer percentage in header for submitted quiz forms if requested - NOTE this is ONLY INCLUDED when PDF is saved from SUBMISSIONS control panel
 			if($pdfOrPrint && ($adm || $pData['qHilightUserPDF']) && $rData && !$rData['draft'] && $pData['quiz'] && $pData['qCorrectNotePDF'] && $rData['unique'] && strpos($rData['unique'],'quizScore')!==false){
-				$quizScore=unserialize($rData['unique']); $quizScore=explode('|',$quizScore['quizScore']);
+				$quizScore=unserialize($rData['unique'],['allowed_classes'=>false]); $quizScore=explode('|',$quizScore['quizScore']);
 				$introHTML.='<h3 class="fbQuizScore">Score: '.$quizScore[2].'% ('.$quizScore[1].' of '.$quizScore[0].' correct)</h3>';
 			}
 			
@@ -2524,7 +2524,7 @@ else{
 								@$ckRes=processDB('query',"SELECT `unique` FROM `".$fSubmitDB."` WHERE `formID`='".$pData['id']."'".($fPwd?" AND `pswd`!='".escapeString($fPwd)."'":""));
 								while(@$ckRow=processDB('assoc',$ckRes)){
 									if($ckRow['unique']){
-										$uniqueAll[]=unserialize($ckRow['unique']);
+										$uniqueAll[]=unserialize($ckRow['unique'],['allowed_classes'=>false]);
 									}
 								}
 							}

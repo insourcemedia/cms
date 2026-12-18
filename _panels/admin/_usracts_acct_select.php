@@ -39,8 +39,8 @@ if($acctFetch){ //return JSON encoded object with all account data for requested
 	@$pRow=processDB('queryAssoc',"SELECT * FROM `_usracts` WHERE `id`='".intval($acctFetch)."' LIMIT 1");
 	//7-30-21 - if specific fields are requested, prep the values here - setup for Greensworld and _estore_transactions.php
 	if($acctFields){
-		$shipData=$pRow['shipping']?unserialize($pRow['shipping']):array(); //unpack the shipping data
-		$billData=$pRow['billing']?unserialize($pRow['billing']):array(); //unpack the billing data
+		$shipData=$pRow['shipping']?unserialize($pRow['shipping'],['allowed_classes'=>false]):array(); //unpack the shipping data
+		$billData=$pRow['billing']?unserialize($pRow['billing'],['allowed_classes'=>false]):array(); //unpack the billing data
 		$acctFields=checkSlashes($_REQUEST['acctFields'],0,0,0,1,1,0);//need to re-read the acctFields value WITHOUT HTML encoding added above
 		$acctFields=json_decode($acctFields,1);
 		foreach($acctFields as $k => $v){
@@ -282,7 +282,7 @@ if($route=='single'){
 						<!--form input lines will be added here-->
 						<?php
 						if($recordID && @$row["galleryData"] && $row["galleryData"]!='a:0:{}'){
-							$gallery=unserialize($row["galleryData"]);
+							$gallery=unserialize($row["galleryData"],['allowed_classes'=>false]);
 							$rCt=count($gallery);
 							$newRow=1;
 							$route='display';

@@ -34,7 +34,7 @@ function recordEdit($getData){ $returnData='';
          print dbSelectSetup(array('title'=>'Frequency','DBcol'=>'pmtFreq','selectList'=>$renewalFreq,'sort'=>0,'allowNew'=>0));
       }
 
-      $item=unserialize($row['item']);
+      $item=unserialize($row['item'],['allowed_classes'=>false]);
       $itmTxt.='<div style="display:block;font-weight:bold;">'.$item['title'].($item['qty']>1?' &bull; <span class="bodySmallBlue" style="font-weight:bold;"> Qty: '.$item['qty'].'</span>':'').'</div>';
       
       print dbDisplayOnlySetup(array('title'=>'Item', 'DBcol'=>'na2','defText'=>$itmTxt));
@@ -283,7 +283,7 @@ function recordsDisplay($getData){ $returnData='';
       '</div></div><div style="padding-top:4px;"><a class="bodySmallHot" href="'.$acctLink.'" style="text-decoration:none;font-weight:normal;">Show Account</a></div>';
 		$returnData.=cellDisplay(array('data'=>$actTxt/*,'class'=>'bodySmallBold'*/,'showNone'=>1,'useGray'=>0));
 
-      $item=unserialize($row['item']);
+      $item=unserialize($row['item'],['allowed_classes'=>false]);
       $itmTxt.='<div>'.$item['title'].($item['qty']>1?' <span class="bodySmallBlue" style="font-weight:bold;">&bull; Qty: '.$item['qty'].'</span>':'').
       (!$row['endDate']&&$row['trialEndDate']&&$row['trialEndDate']>=time()/*&&$row['trialEndDate']>=$row['nextDate']*/?'<div class="bodySmallBlue" style="padding-top:3px;font-weight:bold;">&bull; Free Trial Period &bull;</div>':'').'</div>';
       $returnData.=cellDisplay(array('data'=>$itmTxt,'showNone'=>1,'align'=>'left','style'=>'max-width:250px;','collapsableMenu'=>0));

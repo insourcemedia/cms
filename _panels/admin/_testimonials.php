@@ -249,7 +249,7 @@ function recordsDisplay($getData){ $returnData='';
 			@processDB('seek',$result,0);
 			while(@$row=processDB('assoc',$result)){
 				if($row["galleryData"]){
-					$gallery=unserialize($row["galleryData"]);
+					$gallery=unserialize($row["galleryData"],['allowed_classes'=>false]);
 					foreach($gallery as $item){
 						if(@$item['image']){
 							//if any other gallery in the current data table also references the current image, DO NOT remove the image from the server
@@ -389,7 +389,7 @@ function recordsDisplay($getData){ $returnData='';
 		if($showFileUpload){$returnData.=filePreviewDisplay($row["myfile_1"],1);}
 		if($showMultiImage){
 			if($row['galleryData']){
-				$gallery=unserialize($row['galleryData']);
+				$gallery=unserialize($row['galleryData'],['allowed_classes'=>false]);
 				foreach($gallery as $item){if(@$item['image']){$firstImg=$item['image'];break;}}
 				$returnData.=filePreviewDisplay($firstImg,1,array('caption'=>'1 of '.(count($gallery))));
 			}else{

@@ -23,9 +23,9 @@ if($ajaxCalled){
 					if(!$reqVars['refRecUpdate']){ //if doing an initial updated based on a reference record, do NOT initially update the user, shipping and billing info from whatever may be in the user account
 						$addVals=array('firstName','lastName','eAdd','phone','address','city','state','zip','country');
 						foreach($addVals as $v){$retStr.="~".$v.'|'.($v=='eAdd'?decryptData(accessData('encstr'),$uRow[$v]):$uRow[$v]);}
-						$uShipping=$uRow['shipping']?unserialize($uRow['shipping']):array();
+						$uShipping=$uRow['shipping']?unserialize($uRow['shipping'],['allowed_classes'=>false]):array();
 						foreach($addVals as $v){$retStr.="~s_".$v.'|'.(count($uShipping)>0?$uShipping[$v]:$uRow[$v]);}
-						$uBilling=$uRow['billing']?unserialize($uRow['billing']):array();
+						$uBilling=$uRow['billing']?unserialize($uRow['billing'],['allowed_classes'=>false]):array();
 						foreach($addVals as $v){$retStr.="~b_".$v.'|'.(count($uBilling)>0?$uBilling[$v]:$uRow[$v]);}
 					}
 					//also update the current aCart data
@@ -41,7 +41,7 @@ if($ajaxCalled){
 							require_once($fpath); //include ioncube encoded decryption key - $maPswd
 							@$maPswd=decryptData(accessData('encstr'),base64_decode($maPswd)); //decrypt and unencode key
 							if($maPswd){ #error_log('have maPswd'); //setup payment options
-								@$apmt=unserialize(decryptData(accessData('encstr'),$uRow['apmt'])); if(!$apmt){$apmt=array();}
+								@$apmt=unserialize(decryptData(accessData('encstr'),$uRow['apmt']),['allowed_classes'=>false]); if(!$apmt){$apmt=array();}
 								foreach($pmtOpts as $pMethod => $pKeys){
 									$_SESSION['aCart'][$pMethod]=array(); //reset cart array for current payment type
 									foreach($pKeys as $pKey){
@@ -144,7 +144,7 @@ function updateItemAdm($itmKey,$itmID,$updateVals){
 		@$iRow=processDB('assoc',$iRes);
 		## THIS SECTION SHOULD ROUGHLY MATCH THE ESTORE-CART-CONTENT.PHP UPDATEITEM() SCRIPT - MERGE AT SOME POINT  ## - //NOTE in here we do not calculate auto discounts as in the cart
 		//add other item data from the items database
-		$itemOpts=$updateVals['itmOpt']&&$iRow['invArray']?unserialize($iRow['invArray']):0;
+		$itemOpts=$updateVals['itmOpt']&&$iRow['invArray']?unserialize($iRow['invArray'],['allowed_classes'=>false]):0;
 		$addCols=array('itemNum','itemType','invType','title','description','myimg_main','price','onSale','salePrice','inventory','qtyFixed','weight','itmNote','noteTitle','noPhysical',#'inventoryHideLevel',
 		'noShip','noShipCanada','noShipGlobal','noFreeShip','freeShip','pickupOnly','noSalesTax','noPromo','noBulk','backorderedUntil','memAcctReq','userAcctReq','altShipItem','nonFreeStream','noMemDiscount','autoDiscounted','streamAccessDays','hasStream','hasFiles'); 
 		foreach($addCols as $col){
@@ -315,7 +315,7 @@ if($alert){print '<div style="color:#ff0000;margin-bottom:10px;font-size:13px;">
         while($iRow=processDB('assoc',$iRes)){
 			//break out all item options as well
 			if($iRow['invType']=='multiple' && $iRow['invArray']){
-				$itemOpts=unserialize($iRow['invArray']);
+				$itemOpts=unserialize($iRow['invArray'],['allowed_classes'=>false]);
 				foreach($itemOpts as $t=>$i){
 					#print '<option value="'.$iRow['id'].'|'.$t.'">'.($_SESSION['masterPrefs']['itemNums']?$iRow['itemNum'].' - ':'').$iRow['title'].' : '.$t.'</option>'."\n";
 					$alertItemOptNum=$_SESSION['masterPrefs']['itemNums']&&$_SESSION['masterPrefs']['itemMultiOptionsNums']&&$i['itemNum']?$i['itemNum']:'';

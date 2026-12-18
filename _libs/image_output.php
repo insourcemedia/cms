@@ -489,7 +489,7 @@ function imageOutput($args){
                }
                //exit if unsuccessful so far
                if(!$srcImage){
-                  imagedestroy($srcImage);
+                  #imagedestroy($srcImage);
                   if($printFail){print 'cantImportImage';}
                   return;
                }
@@ -539,7 +539,7 @@ function imageOutput($args){
                }
                
                //clear the srcImage from memory
-               imagedestroy($srcImage);
+               #imagedestroy($srcImage);
             }
             //save output image to a file if output is NOT 'direct'
             if($output!='direct'){
@@ -781,7 +781,7 @@ function imageOutput($args){
 			
 	}
 	//finally clear the destImage from memory
-	if($makeNewImage && $PHPout){imagedestroy($destImage);}	
+	#if($makeNewImage && $PHPout){imagedestroy($destImage);}	
 }	
 
 //grab includes and unpack variables if this script is being called directly

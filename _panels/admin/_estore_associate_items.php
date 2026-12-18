@@ -4,7 +4,7 @@
 if(strpos($_SERVER['PHP_SELF'],'_estore_associate_items')===false){ #error_log('reset');
 	//when this script is first being included in enclosing script, setup initial estoreAssocItems array - if a custom $estoreAssocItems value was provided, use it, otherwise look for an estoreItems value for the current record
 	#error_log('set values'.$row['estoreItems']);
-	$_SESSION['estoreAssocItems']=$estoreAssocItems?(is_array($estoreAssocItems)?$estoreAssocItems:unserialize($estoreAssocItems)):($row['estoreItems']?unserialize($row['estoreItems']):array());
+	$_SESSION['estoreAssocItems']=$estoreAssocItems?(is_array($estoreAssocItems)?$estoreAssocItems:unserialize($estoreAssocItems,['allowed_classes'=>false])):($row['estoreItems']?unserialize($row['estoreItems'],['allowed_classes'=>false]):array());
 	$_SESSION['estoreAssocShowAction']=$estoreAssocNoAction?0:1;
 	$_SESSION['estoreAssocShowOrder']=$estoreAssocShowOrder?1:0;
 	//next setup enclosing HTML if being included in an enclosing script ?>
@@ -32,7 +32,7 @@ if($itmID && $itmAct){
 				if($iRow=processDB('queryAssoc',"SELECT * FROM `_estore_items` WHERE `itemNum`='".escapeString($itmNum)."' OR `invArray` LIKE '%:\"".escapeString($itmNum)."\";s:%'")){
 					$itmKey='item'.$iRow['id']; $itmOpt="";
 					if($iRow['invType']=='multiple' && $iRow['invArray']){
-						$itemOpts=unserialize($iRow['invArray']);
+						$itemOpts=unserialize($iRow['invArray'],['allowed_classes'=>false]);
 						foreach($itemOpts as $t=>$i){
 							if($i['itemNum']==$itmNum){$itmOpt=$t; $itmKey.=' '.$itmOpt;break;}
 						}
@@ -90,7 +90,7 @@ if($alert){print '<div style="color:#ff0000;margin-bottom:10px;font-size:13px;">
       }else{
          $itemRecord=$itemRecords['_'.$itemVals['id']]; $rowCt++;
          
-         $itemOpts=$itemRecord['invType']=='multiple'&&$itemRecord['invArray']?unserialize($itemRecord['invArray']):array();
+         $itemOpts=$itemRecord['invType']=='multiple'&&$itemRecord['invArray']?unserialize($itemRecord['invArray'],['allowed_classes'=>false]):array();
          
          $itemNum=!$_SESSION['masterPrefs']['itemNums']?'':($itemOpts[$itemVals['opt']]['itemNum']?$itemOpts[$itemVals['opt']]['itemNum']:$itemRecord['itemNum']);
             
@@ -158,7 +158,7 @@ if($alert){print '<div style="color:#ff0000;margin-bottom:10px;font-size:13px;">
                if($iRow['itemType'] && $iRow['itemType']=='membership'){continue;} //2-3-25 DBH membership cannot be used with promos - setup in site prefs
                //break out all item options as well
                if($iRow['invType']=='multiple' && $iRow['invArray']){
-                  $itemOpts=unserialize($iRow['invArray']);
+                  $itemOpts=unserialize($iRow['invArray'],['allowed_classes'=>false]);
                   foreach($itemOpts as $t=>$i){
                      print '<option value="'.$iRow['id'].'|'.$t.'">'.($_SESSION['masterPrefs']['itemNums']?($i['itemNum']?$i['itemNum']:$iRow['itemNum']).' - ':'').$iRow['title'].($t?' : '.$t:'').'</option>'."\n";
                      #if($_SESSION['masterPrefs']['itemAutoReorderOption'] && $_SESSION['masterPrefs']['reorderIntervals'] && !empty($iRow['autoReorder'])){ //added 1-23-26 for DBH

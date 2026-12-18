@@ -4,7 +4,7 @@ require_once($_SERVER['DOCUMENT_ROOT']."/_libs/_libs_inc.php");
 $uInc=0;
 $res=processDB('query',"SELECT * FROM `_usracts` where `billing`!=''");
 while($row=processDB('assoc',$res)){
-	$billing=unserialize($row['billing']);
+	$billing=unserialize($row['billing'],['allowed_classes'=>false]);
 	$billList=array('name','address','city','state','country','zip','phone');
 	$updateStr="";
 	foreach($billList as $v){

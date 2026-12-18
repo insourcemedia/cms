@@ -182,7 +182,7 @@ if(!$alert && accessData('txnUserAccts') && @$_SESSION['usract']['id']){
 	@$row=processDB('assoc',$res);
 	//read in default billing data - first check for saved billing data, and use that if available, otherwise use account address values
 	if(!$_SESSION['cart']['billing']){
-		if($row['billing']&&!accessData('ignoreSavedBilling')){$billing=unserialize($row['billing']);}else{$billing=array();}
+		if($row['billing']&&!accessData('ignoreSavedBilling')){$billing=unserialize($row['billing'],['allowed_classes'=>false]);}else{$billing=array();}
 		$_SESSION['cart']['billing']=array();
 		foreach($billList as $curVar => $req){
 			switch($curVar){
@@ -193,7 +193,7 @@ if(!$alert && accessData('txnUserAccts') && @$_SESSION['usract']['id']){
 	}
 	//SETUP CC/EFT DEFAULTS - note any saved payment values require the account pswd hash for decryption - NOTE that these saved payment values will already be encrypted themselves using the site encryption key
 	if($row['pmt'] && $pmtPswd){
-		$pmtData=unserialize(decryptData($pmtPswd,$row['pmt']));
+		$pmtData=unserialize(decryptData($pmtPswd,$row['pmt']),['allowed_classes'=>false]);
 		//check EFT
 		if(!$_SESSION['cart']['eft'] || (is_array($_SESSION['cart']['eft']) && count($_SESSION['cart']['eft'])==0)){
 			$_SESSION['cart']['eft']=array();

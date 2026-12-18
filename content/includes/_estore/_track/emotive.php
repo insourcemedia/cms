@@ -127,7 +127,7 @@ function estoreDataTrackProcess($storeTrackRT,$arg=array()){
 				curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);  
 				$response = curl_exec($ch); #error_log('full response: '.$response);
 				$info = curl_getinfo($ch);
-				curl_close($ch); 
+				#curl_close($ch); 
 				//check returned status code
 				$retStatus=$info['http_code']?intval($info['http_code']):0; #error_log('returned http status code: '.$info['http_code']);
 				if($retStatus<200||$retStatus>210){

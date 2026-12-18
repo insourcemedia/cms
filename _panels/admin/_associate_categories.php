@@ -4,7 +4,7 @@
 if(strpos($_SERVER['PHP_SELF'],'_associate_categories')===false){ #error_log('reset');
 	//when this script is first being included in enclosing script, look for an estoreItems value for the current record
 	$catAssocCol=$catAssocCol?$catAssocCol:'assocCats';
-	$_SESSION[$_SESSION['curPanel'].'AssocCats']=($row[$catAssocCol]?unserialize($row[$catAssocCol]):array());
+	$_SESSION[$_SESSION['curPanel'].'AssocCats']=($row[$catAssocCol]?unserialize($row[$catAssocCol],['allowed_classes'=>false]):array());
 	$_SESSION[$_SESSION['curPanel'].'AssocGroup']=$catAssocGroup; //$catAssocGroup should be provided by the enclosing script
 	//next setup enclosing HTML if being included in an enclosing script ?>
     <tr <?php if($catAssocClass){print $catAssocClass;} ?>> 

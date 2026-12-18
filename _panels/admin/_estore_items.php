@@ -767,7 +767,7 @@ function recordEdit($getData){ $returnData='';
 		if(!$_SESSION['masterPrefs']['singleImageOnly']){
 			$processRes=galleryProcess('estore_images'); if($processRes!=1){$processOK=0; $showMsg=$processRes[1];}
 			if(!$_SESSION['masterPrefs']['separateOverviewImg'] || !$GLOBALS['db__myimg_main']){
-				$GLOBALS['db__myimg_main']=""; $gallery=unserialize($GLOBALS['db__galleryData']);
+				$GLOBALS['db__myimg_main']=""; $gallery=unserialize($GLOBALS['db__galleryData'],['allowed_classes'=>false]);
 				foreach($gallery as $item){if(@$item['image']){
 					$GLOBALS['db__myimg_main']=$item['image']; break;
 				}}
@@ -871,7 +871,7 @@ function recordsDisplay($getData){ $returnData='';
 		global $result;
 		@processDB('seek',$result,0);
 		while(@$row=processDB('assoc',$result)){
-			$gallery=unserialize($row["galleryData"]);
+			$gallery=unserialize($row["galleryData"],['allowed_classes'=>false]);
 			foreach($gallery as $item){
 				if(@$item['image']){
 					//if any other gallery in the current data table also references the current image, DO NOT remove the image from the server
@@ -1079,7 +1079,7 @@ function recordsDisplay($getData){ $returnData='';
 
 	case 'content':
 		//invArray is used in a couple places below, so setup here - NOTE that if the current item is NOT actually a multi-inventory item, we setup an invArray entry with root item info
-		$invArray=$row['invType']=='multiple' && $row['invArray']?unserialize($row['invArray']):array('inv'=>array('inventory'=>$row['inventory'],'itemNum'=>$row['itemNum'],'itemUPC'=>$row['itemUPC'],'invCanada'=>$row['invCanada']));
+		$invArray=$row['invType']=='multiple' && $row['invArray']?unserialize($row['invArray'],['allowed_classes'=>false]):array('inv'=>array('inventory'=>$row['inventory'],'itemNum'=>$row['itemNum'],'itemUPC'=>$row['itemUPC'],'invCanada'=>$row['invCanada']));
 		$lowInvAlertLevel=intval($_SESSION['masterPrefs']['inventoryAlertGlobal']?$_SESSION['masterPrefs']['inventoryAlertGlobal']:$row['inventoryAlert']);
 		$noInvAlertLevel=intval($_SESSION['masterPrefs']['inventoryHideGlobal']?$_SESSION['masterPrefs']['inventoryHideGlobal']:$row['inventoryHideLevel']);
 		if(!$row['itemType']){$row['itemType']='physical';}	
@@ -1248,7 +1248,7 @@ function recordsDisplay($getData){ $returnData='';
 		#for($i=1;$i<=$_SESSION['masterPrefs']['maxImages'];$i++){if($row['libimg_'.$i]){$imgCt++;}}
 		#$returnData.=cellDisplay(array('data'=>$imgCt,'showNone'=>1/*,'class'=>'bodySmallBold'*/));
 		
-		$gallery=unserialize($row['galleryData']);
+		$gallery=unserialize($row['galleryData'],['allowed_classes'=>false]);
 		if(($_SESSION['masterPrefs']['separateOverviewImg']||$_SESSION['masterPrefs']['singleImageOnly'])&&$row['myimg_main']){
 			$firstImg=$row['myimg_main'];
 		}elseif(!$_SESSION['masterPrefs']['singleImageOnly']){

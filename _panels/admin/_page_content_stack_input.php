@@ -32,7 +32,7 @@ switch($route){
 			#while($apRow=processDB('assoc',$apRes)){$GLOBALS['allPages']['_'.$apRow['id']]=$ttlCol&&$apRow[$ttlCol]?$apRow[$ttlCol]:($apRow['navTitle']?$apRow['navTitle']:$apRow['title']);}
 			while($apRow=processDB('assoc',$apRes)){$GLOBALS['allPages']['_'.$apRow['id']]=$ttlCol&&$apRow[$ttlCol]?$apRow[$ttlCol]:$apRow['title'];}
 		}
-		$tbPageHTML=""; $tbPages=$row[$dstCol]?unserialize($row[$dstCol]):array(); 
+		$tbPageHTML=""; $tbPages=$row[$dstCol]?unserialize($row[$dstCol],['allowed_classes'=>false]):array(); 
 		foreach($tbPages as $tbPage){#error_log($tbPage['recID']);
 			if($GLOBALS['allPages']['_'.$tbPage['recID']]){
 				$tbPageHTML.='<li style="padding:3px;"><a class="bodySmallHot" style="text-decoration:none;font-weight:normal;" target="_blank" href="'.prepActionLink($tbPage['recID'],'page','href').'">'.$GLOBALS['allPages']['_'.$tbPage['recID']].'</a></li>';
@@ -92,7 +92,7 @@ switch($route){
                     <?php
                     if($recordID){
                         $rLn=0;
-                        $invOpts=$row[$optCol]?unserialize($row[$optCol]):array();
+                        $invOpts=$row[$optCol]?unserialize($row[$optCol],['allowed_classes'=>false]):array();
                         $rCt=count($invOpts);
                         foreach($invOpts as $item){
                             $rLn++;

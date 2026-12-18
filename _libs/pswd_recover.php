@@ -7,7 +7,7 @@ if(strip_tags($_REQUEST['find'])){
 	$sendPswd=0;
 	$sendEmail=checkSlashes(strip_tags($_REQUEST['eAdd']));
 	//table data for password checking will be send as a serialized array
-	$ckTables=unserialize($_REQUEST['tbls']);
+	$ckTables=unserialize($_REQUEST['tbls'],['allowed_classes'=>false]);
 	//check the specified tables for a matching email address - curCols will be a sub array(user email address column, user password column)
 	foreach($ckTables as $curTable=>$ckCols){
 		#error_log("SELECT * FROM `".$curTable."` WHERE `".$ckCols[0]."`='".escapeString($sendEmail)."'");

@@ -138,7 +138,7 @@ switch($route){
                         <!--form input lines will be added here-->
                         <?php
                         if($recordID && @$row[$optCol] && $row[$optCol]!='a:0:{}'){
-                            $invOpts=unserialize($row[$optCol]);
+                            $invOpts=unserialize($row[$optCol],['allowed_classes'=>false]);
                             $rCt=count($invOpts);
                             $newRow=1;
                             $route='display';

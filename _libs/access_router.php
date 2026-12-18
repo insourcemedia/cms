@@ -166,7 +166,7 @@ if($accessArea=="error" || $accessArea=="logout"){
             }
 				//12-23-21 - check for MFA requirement - MAS
 				if(!empty($_SESSION['sitePanels']['_users']['mfaLoginReq'])||!empty(accessData('adminConfig','mfaLoginReq'))){#error_log("mfa req");
-					$mfaAccess=$userData['mfaAccess']?unserialize($userData['mfaAccess']):array(); //retrieve previously saved mfa access data, if any
+					$mfaAccess=$userData['mfaAccess']?unserialize($userData['mfaAccess'],['allowed_classes'=>false]):array(); //retrieve previously saved mfa access data, if any
 					$uIP=$_SERVER['REMOTE_ADDR'];
 					$mfaTimeout=(accessData('adminConfig','mfaTimeout')?accessData('adminConfig','mfaTimeout'):($_SESSION['sitePanels']['_users']['mfaTimeout']?$_SESSION['sitePanels']['_users']['mfaTimeout']:30))*86400; //default to a 30 day access timeout
 					$mfaTimeOnly=!empty($_SESSION['sitePanels']['_users']['mfaTimeOnly'])||!empty(accessData('adminConfig','mfaTimeOnly'))?1:0;
@@ -188,7 +188,7 @@ if($accessArea=="error" || $accessArea=="logout"){
 				//also see if this user has admin access - update $allPrivies variable for this user
 				@$allPrivies=$userData["allPrivies"];
 				//now unserialize the current users privileges and check them against the sitePanels list
-				@$userPrivies=unserialize($userData["privies"]);
+				@$userPrivies=unserialize($userData["privies"],['allowed_classes'=>false]);
 			}
 		}
 	}

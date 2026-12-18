@@ -51,16 +51,16 @@ function displaySetup(){
 	if($warning){header("Location: ".siteHostURL()."/_libs/panel_setup.php?newPanel=".$curPanel."&curPage=".$_SESSION['curPage']."&warning=".$warning); exit;}
 	//if all is well, unpack serialized array data
 	#accessData('setupPrefs','master'); //make sure estore site prefs are available - done in _setup.php now
-	$costs=$row['costs']?unserialize($row['costs']):array(); //unpack the costs data
-   $shipping=$row['shipping']?unserialize($row['shipping']):array(); //unpack the shipping data
+	$costs=$row['costs']?unserialize($row['costs'],['allowed_classes'=>false]):array(); //unpack the costs data
+   $shipping=$row['shipping']?unserialize($row['shipping'],['allowed_classes'=>false]):array(); //unpack the shipping data
 	$shipping=array_merge(array('name'=>$shipping['firstName'].' '.$shipping['lastName']),$shipping); unset($shipping['firstName']); unset($shipping['lastName']); //combine names for display
-	$billing=$row['billing']?unserialize($row['billing']):array(); //unpack the billing data
+	$billing=$row['billing']?unserialize($row['billing'],['allowed_classes'=>false]):array(); //unpack the billing data
    $billing=array_merge(array('name'=>$billing['firstName'].' '.$billing['lastName']),$billing); unset($billing['firstName']); unset($billing['lastName']); //combine names for display
-	$items=$row['items']?unserialize($row['items']):array(); //unpack the item data
+	$items=$row['items']?unserialize($row['items'],['allowed_classes'=>false]):array(); //unpack the item data
 	$pmtType=$row['pmtType']?ucfirst($row['pmtType']):'Order'; //payment type title for use below
 	if($_SESSION['sitePanels'][$curPanel]['altTitle'.$pmtType]){$pmtType=$_SESSION['sitePanels'][$curPanel]['altTitle'.$pmtType];} //custom payment type title
-	$bulkDiscount=$row['bulkDiscount']?unserialize($row['bulkDiscount']):array();
-	$orderPrefs=$row['orderPrefs']?unserialize($row['orderPrefs']):array();//11-8-23 Moore - added for custom receipt messages
+	$bulkDiscount=$row['bulkDiscount']?unserialize($row['bulkDiscount'],['allowed_classes'=>false]):array();
+	$orderPrefs=$row['orderPrefs']?unserialize($row['orderPrefs'],['allowed_classes'=>false]):array();//11-8-23 Moore - added for custom receipt messages
 	ob_start(); ?>
 	<!--<td align="center" valign="top" style="padding-bottom:40px;">-->
 	<td align="center" valign="top">
@@ -285,7 +285,7 @@ function displaySetup(){
                       <td align="left" valign="top"><?php print $row['pmtMethod']?accessData('pmtKeys',$row['pmtMethod']):'n/a'; 
                         //if pmtDetails are available, display them if allowable and if this item is not yet processed
                            if($row['pmtDetails'] && $row['pmtStatus']=='auth'){
-                              $pShow=""; $pmtDetails=unserialize($row['pmtDetails']);
+                              $pShow=""; $pmtDetails=unserialize($row['pmtDetails'],['allowed_classes'=>false]);
                               if(strpos($row['pmtDetails'],'|enc')===false || ($_SESSION['maPswd'] && ($_SERVER['HTTPS'] || !accessData('liveServer')))){
                                  //unpack and display payment details if available
                                  $maPswd=decryptData(accessData('encstr'),$_SESSION['maPswd']);

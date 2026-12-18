@@ -190,7 +190,7 @@ function cpCurl($cpRt,$cpAct="",$cpData=array(),$cpOpts=""){
    #if($noWait){curl_setopt($ch, CURLOPT_TIMEOUT_MS, 10);} //this is intended to make this call asyncronous by timing out instead of waiting for a response - 1/13/23 TLCHR
    $response = curl_exec($ch);
    $statusCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-   curl_close($ch); 
+   #curl_close($ch); 
    $respArr=!empty($response)?json_decode($response,1):array("No Response Object"); //delete functions will not return anything, so nothing here might be OK
    if(empty($statusCode) || intval($statusCode)>=300){
       $respArr=array("error"=>"Response Code: ".($statusCode??"NO CODE RETURNED").", Message: ".($respArr['message']??"No message returned, unable to process"));
