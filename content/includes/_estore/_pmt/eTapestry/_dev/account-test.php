@@ -8,8 +8,8 @@ require($_SERVER['DOCUMENT_ROOT']."/content/includes/_estore/eTapestry/utils.php
 require($_SERVER['DOCUMENT_ROOT']."/content/includes/_estore/eTapestry/nusoap.php");
 
 //setup account login variables
-$login_eAdd='paypal@insourcemedia.com';
-$login_pswd='buzzyB33';
+$login_eAdd='';
+$login_pswd='';
 
 //retrieve local account
 $eEnc=encryptData(accessData('encstr'),$login_eAdd);
